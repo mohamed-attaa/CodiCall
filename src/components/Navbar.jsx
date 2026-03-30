@@ -1,9 +1,28 @@
 // Navbar.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  // تحميل حالة تسجيل الدخول من localStorage
+  useEffect(() => {
+    const loggedIn = localStorage.getItem("isLoggedIn") === "true";
+    setIsLoggedIn(loggedIn);
+  }, []);
+
+  const handleAuth = () => {
+    if (isLoggedIn) {
+      setIsLoggedIn(false);
+      localStorage.setItem("isLoggedIn", "false");
+      alert("تم تسجيل الخروج");
+    } else {
+      setIsLoggedIn(true);
+      localStorage.setItem("isLoggedIn", "true");
+      alert("تم تسجيل الدخول بنجاح");
+    }
+  };
 
   return (
     <>
@@ -113,6 +132,30 @@ function Navbar() {
           box-shadow: 0 5px 15px rgba(14, 116, 171, 0.4);
         }
 
+        /* Auth Buttons */
+        .auth-btn {
+          margin-left: 10px;
+          padding: 8px 16px;
+          border: 1px solid #0E74AB;
+          background: white;
+          color: #0E74AB;
+          border-radius: 6px;
+          cursor: pointer;
+          font-weight: 500;
+          transition: all 0.3s ease;
+        }
+
+        .auth-btn:hover {
+          background: #0E74AB;
+          color: white;
+        }
+
+        /* Right buttons container */
+        .right-buttons {
+          display: flex;
+          align-items: center;
+        }
+
         /* Menu Icon (Mobile) */
         .menu-icon {
           display: none;
@@ -159,7 +202,7 @@ function Navbar() {
             color: black;
           }
 
-          .btn {
+          .btn, .right-buttons {
             display: none;
           }
 
@@ -222,8 +265,19 @@ function Navbar() {
           <li><Link to="/contact" onClick={() => setMenuOpen(false)}>Contact</Link></li>
         </ul>
 
-        {/* Button */}
-        <button className="btn">احجز استشارة</button>
+        {/* Right Buttons */}
+        <div className="right-buttons">
+          <button className="btn">احجز استشارة</button>
+
+          {isLoggedIn ? (
+            <button className="auth-btn" onClick={handleAuth}>Logout</button>
+          ) : (
+            <>
+              <Link to="/signin"><button className="auth-btn">Sign In</button></Link>
+              <Link to="/signup"><button className="auth-btn">Sign Up</button></Link>
+            </>
+          )}
+        </div>
 
         {/* Mobile Menu Icon */}
         <div className="menu-icon" onClick={() => setMenuOpen(!menuOpen)}>

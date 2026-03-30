@@ -446,15 +446,7 @@ const CTAContainer = styled.div`
   }
 `;
 
-const CTATitle = styled.h3`
-  font-size: 2.2rem;
-  font-weight: 800;
-  margin-bottom: 16px;
-  
-  @media (max-width: 800px) {
-    font-size: 1.8rem;
-  }
-`;
+
 
 const CTAText = styled.p`
   font-size: 1.1rem;
@@ -521,7 +513,7 @@ const RobotButton = styled.a`
   z-index: 999;
   width: 70px;
   height: 70px;
-  background: linear-gradient(135deg, #25D366, #128C7E);
+  background: linear-gradient(135deg, #1c7b81, #2b787e);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -589,15 +581,25 @@ const HeroSectionComponent = () => {
   return (
     <HeroSection>
       <Badge>
-        <span role="img" aria-label="bot">🤖</span> رواد البوتات الذكية في القطاع الطبي
+        <span role="img" aria-label="bot">🤖</span> رواد  التكنولوجيا في القطاع الطبي
       </Badge>
-      <Title>حلول البوتات الذكية والتحول الرقمي</Title>
+      <Title>حلول والتحول الرقمي</Title>
       <Subtitle>
-        نحن شركة متخصصة في تطوير البوتات الذكية والحلول الرقمية المتكاملة للقطاع الطبي، 
-        نقدم أنظمة محادثة ذكية تعمل بالذكاء الاصطناعي لتسهيل حجز المواعيد والاستشارات الطبية 
-        والرد على استفسارات المرضى على مدار الساعة.
+      About us
+
+نحن شركة متخصصة في تقديم حلول رقمية متكاملة للقطاع الطبي، نعمل على تمكين المؤسسات الصحية من تحقيق نمو حقيقي في عصر التحول الرقمي.
+
+نساعد العيادات، المراكز الطبية، والمستشفيات على تطوير أعمالها من خلال دمج التكنولوجيا الذكية مع استراتيجيات تسويقية فعّالة وأنظمة تشغيل متطورة.
+ كل ما نقدمه مبني على فهم عميق لطبيعة السوق الطبي واحتياجات المرضى، بهدف تحسين الأداء وخلق تجربة صحية أكثر كفاءة واحترافية.
+
+نؤمن أن النجاح في المجال الطبي اليوم لا يعتمد فقط على جودة الخدمة، بل على القدرة على الإدارة الذكية، والوصول الصحيح للمرضى، وبناء حضور رقمي قوي ومستدام.
+
+رؤيتنا
+
+
+
       </Subtitle>
-      <BotHighlight>🤖 بوتات ذكية تعمل بالذكاء الاصطناعي | دعم فوري 24/7</BotHighlight>
+      <BotHighlight>🤖 نقدم تجربة رائغه في المجال الطبي     | دعم فوري 24/7</BotHighlight>
     </HeroSection>
   );
 };
@@ -639,7 +641,7 @@ const PackagesSectionComponent = () => {
     },
     {
       name: ' الباقة الاساسية ',
-      icon: '🩺',
+      icon: '📊',
       desc: 'استشارات أولية بالذكاء الاصطناعي',
       features: [
         '  موقع بسيط',
@@ -670,7 +672,7 @@ const PackagesSectionComponent = () => {
     },
     {
       name: 'بوت المتابعة والعناية',
-      icon: '💙',
+      icon: '📊',
       desc: 'متابعة المرضى بعد الخدمة',
       features: [
         'تذكيرات بالمتابعة والعلاج',
@@ -685,54 +687,33 @@ const PackagesSectionComponent = () => {
       delay: '0.25s'
     },
     {
-      name: 'بوت التحليلات والتقارير',
+      name: 'الباقة البريميم  ',
       icon: '📊',
-      desc: 'بوت ذكي لتقارير الأداء',
+      desc: '   منصات طبية متكامله',
       features: [
-        'تحليلات فورية لأداء العيادة',
-        'تقارير يومية/شهرية',
+        '  داش بورد  ',
+        ' 4 صفحات/',
         'مؤشرات الأداء الرئيسية',
-        'توقعات الإقبال والمواعيد',
         'لوحة تحكم متقدمة'
       ],
       price: '3,500',
       period: 'EGP / شهر',
-      note: 'اتخاذ قرارات مبنية على البيانات',
+      note: '   منصه طبية تساعدك علي متابعه كل حاجه في عيادتك او معملك ',
       delay: '0.3s'
     },
     {
-      name: 'بوت الذكاء الاصطناعي المتقدم',
-      icon: '🧠',
-      desc: 'بوت بتقنيات AI المتطورة',
+      name: 'الباقة القياسية',
+      icon: '📊',
+      desc: '  باقة متوسطه+نظام متابعه ',
       features: [
-        'معالجة اللغة الطبيعية المتقدمة',
-        'تعلم ذاتي وتحسين مستمر',
-        'تحليل المشاعر والاستجابات',
+        ' لاندنج بيج   ',
         'تكامل مع أنظمة الذكاء الاصطناعي',
         'دعم صوتي ومحادثة نصية',
-        'تخصيص كامل للعلامة التجارية'
+        '   تكون واجه لعياداتك الكترونيه'
       ],
       price: '5,900',
       period: 'EGP / شهر',
-      note: 'أحدث تقنيات الذكاء الاصطناعي',
       delay: '0.35s'
-    },
-    {
-      name: 'بوت الأمان والخصوصية الطبية',
-      icon: '🔒',
-      desc: 'بوت متوافق مع HIPAA',
-      features: [
-        'تشفير شامل للبيانات الطبية',
-        'متوافق مع معايير HIPAA',
-        'سجلات محادثة آمنة',
-        'صلاحيات متعددة المستويات',
-        'مراجعات أمان دورية',
-        'ضمان خصوصية المرضى'
-      ],
-      price: '6,500',
-      period: 'EGP / شهر',
-      note: 'أعلى معايير الأمان الطبي',
-      delay: '0.4s'
     },
    
    
@@ -740,7 +721,7 @@ const PackagesSectionComponent = () => {
 
   return (
     <PackagesSection>
-      <SectionTitle>🤖 باقات البوتات الذكية للقطاع الطبي</SectionTitle>
+      <SectionTitle> باقات  الذكية للقطاع الطبي</SectionTitle>
       <SectionDescription>
         اختر البوت المناسب لعيادتك – أنظمة محادثة ذكية تعمل بالذكاء الاصطناعي لتسهيل التواصل مع المرضى 
         وتحسين تجربة الحجز والمتابعة
@@ -774,7 +755,7 @@ const PackagesSectionComponent = () => {
       <div style={{ display: 'flex', justifyContent: 'center' }}>
         <ExtraFeaturesBox>
           <div style={{ fontSize: '2.5rem', color: '#1E6F8E' }}>🤖</div>
-          <ExtraFeaturesTitle>جميع باقات البوتات تشمل</ExtraFeaturesTitle>
+          <ExtraFeaturesTitle>جميع باقات  تشمل</ExtraFeaturesTitle>
           <FeaturesTags>
             <FeatureTag>دعم فني 24/7</FeatureTag>
             <FeatureTag>تحديثات مستمرة</FeatureTag>
@@ -791,12 +772,11 @@ const PackagesSectionComponent = () => {
 const CTASection = () => {
   return (
     <CTAContainer>
-      <CTATitle>🤖 جرب البوت الذكي لعيادتك اليوم</CTATitle>
       <CTAText>
-        انضم إلى أكثر من 250 عيادة ومركز طبي يستخدمون بوتاتنا الذكية.
+        انضم إلى أكثر من 250 عيادة ومركز طبي يستخدمون  خبرتنا في المجال الطبي.
         وفر وقت المرضى، زود كفاءة الحجز، وحسن تجربة العملاء بنسبة تصل إلى 90%
       </CTAText>
-      <CTAButton to="/contact">احصل على استشارة مجانية للبوت ←</CTAButton>
+      <CTAButton to="/contact">احصل على استشارة مجانية  ←</CTAButton>
     </CTAContainer>
   );
 };
@@ -811,7 +791,7 @@ const PageFooter = () => {
         <FooterLink>🔒 أمان وخصوصية طبية</FooterLink>
       </FooterLinks>
       <p>
-        © 2025 جميع الحقوق محفوظة | شركة متخصصة في تطوير البوتات الذكية والحلول الرقمية المتكاملة للقطاع الطبي
+        © 2025 جميع الحقوق محفوظة | شركة متخصصة في تطوير  والحلول الرقمية المتكاملة للقطاع الطبي
       </p>
     </FooterContainer>
   );

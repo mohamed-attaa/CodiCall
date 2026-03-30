@@ -5,15 +5,14 @@ import {
   FaArrowLeft, FaCheckCircle, FaTachometerAlt,
   FaDatabase, FaFileAlt, FaUserMd, FaClock, FaVideo, FaRobot,
   FaHeartbeat, FaPalette, FaFilm, FaBullhorn, FaChartBar,
-  FaRegBuilding, FaInstagram, FaFacebook, FaWhatsapp
+  FaRegBuilding, FaInstagram, FaFacebook, 
 } from "react-icons/fa";
 
 const Services = () => {
   // Hero Slider Images
   const images = [
-    "https://images.unsplash.com/photo-1579154204601-01588f351e67?q=80&w=1600&auto=format&fit=crop",
+    "https://plus.unsplash.com/premium_photo-1682141140357-4283cd7aae8b?q=80&w=1032&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
     "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?q=80&w=1600&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=1600&auto=format&fit=crop",
   ];
   
   const [current, setCurrent] = useState(0);
@@ -23,7 +22,7 @@ const Services = () => {
       setCurrent((prev) => (prev + 1) % images.length);
     }, 4000);
     return () => clearInterval(interval);
-  }, []);
+  }, );
 
   // Service Categories
   const serviceCategories = [
@@ -807,15 +806,14 @@ const Services = () => {
         }
       `}</style>
 
-      {/* WhatsApp Floating Button */}
       <a 
-        href="https://wa.me/201234567890?text=السلام%20عليكم%20أحتاج%20استشارة%20حول%20الخدمات%20الطبية" 
-        className="whatsapp-float"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <FaWhatsapp />
-      </a>
+  href="https://wa.me/201234567890?text=السلام%20عليكم%20أحتاج%20استشارة%20حول%20الخدمات%20الطبية" 
+  className="whatsapp-float"
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  <span style={{ fontSize: "50px" }}>🤖</span>
+</a>
 
       {/* Hero Section */}
       <section className="hero-section">
