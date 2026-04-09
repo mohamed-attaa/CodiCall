@@ -1,73 +1,115 @@
 // About.jsx
-import React from "react";
+import React, { useContext, useState } from "react";
 import { 
   FaEye, FaLightbulb, FaHandshake, FaChartLine, 
-   FaShieldAlt, FaUsers, FaHeartbeat,
-   FaArrowRight, 
+  FaShieldAlt, FaUsers, FaHeartbeat,
+  FaArrowRight, 
 } from "react-icons/fa";
 import { TbTarget } from "react-icons/tb";
 import './About.css';
+import { LanguageContext } from "../context/LanguageContext";
 
+// ✅ استيراد الصورة من مجلد assets
+import whatsappBotImage from "../assets/robot.png.jpeg";
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// Language Switcher Component
+const LangSwitcher = ({ lang, setLang }) => (
+  <button
+    className="lang-switcher-about"
+    onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+    aria-label={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
+  >
+    {lang === "ar" ? "English" : "العربية"}
+  </button>
+);
 
 const About = () => {
-  // Company Values Data
+  const { language, toggleLanguage } = useContext(LanguageContext);
+  const [lang, setLang] = useState(language);
+
+  const handleLangChange = () => {
+    const newLang = lang === "ar" ? "en" : "ar";
+    setLang(newLang);
+    toggleLanguage();
+  };
+
+  // ترجمة النصوص (مع إضافة whatsappTooltip)
+  const texts = {
+    heroBadge: lang === 'ar' ? "من نحن" : "About Us",
+    heroTitle: lang === 'ar' ? "شريكك الرقمي للتميز الطبي" : "Your Digital Partner for Medical Excellence",
+    heroDesc: lang === 'ar' 
+      ? "نُمكّن المؤسسات الصحية من تحقيق نمو حقيقي في عصر التحول الرقمي من خلال حلول متكاملة وتقنيات ذكية"
+      : "We enable healthcare institutions to achieve real growth in the digital transformation era through integrated solutions and smart technologies.",
+    discoverBtn: lang === 'ar' ? "اكتشف خدماتنا" : "Discover Our Services",
+    contactBtn: lang === 'ar' ? "تواصل معنا" : "Contact Us",
+
+    companyTitle: lang === 'ar' ? "نبذة عن الشركة" : "About the Company",
+    companyDesc1: lang === 'ar' 
+      ? "نحن شركة متخصصة في تقديم حلول رقمية متكاملة للقطاع الطبي، نعمل على تمكين المؤسسات الصحية من تحقيق نمو حقيقي في عصر التحول الرقمي."
+      : "We are a company specialized in providing integrated digital solutions for the medical sector, enabling healthcare institutions to achieve real growth in the era of digital transformation.",
+    companyDesc2: lang === 'ar'
+      ? "نساعد العيادات، المراكز الطبية، والمستشفيات على تطوير أعمالها من خلال دمج التكنولوجيا الذكية مع استراتيجيات تسويقية فعّالة وأنظمة تشغيل متطورة. كل ما نقدمه مبني على فهم عميق لطبيعة السوق الطبي واحتياجات المرضى، بهدف تحسين الأداء وخلق تجربة صحية أكثر كفاءة واحترافية."
+      : "We help clinics, medical centers, and hospitals develop their business by integrating smart technology with effective marketing strategies and advanced operating systems. Everything we provide is built on a deep understanding of the medical market and patient needs, aiming to improve performance and create a more efficient and professional healthcare experience.",
+    companyDesc3: lang === 'ar'
+      ? "نؤمن أن النجاح في المجال الطبي اليوم لا يعتمد فقط على جودة الخدمة، بل على القدرة على الإدارة الذكية، والوصول الصحيح للمرضى، وبناء حضور رقمي قوي ومستدام."
+      : "We believe that success in the medical field today depends not only on service quality but also on smart management, proper patient access, and building a strong and sustainable digital presence.",
+    stat1: lang === 'ar' ? "أحدث التقنيات" : "Latest Technologies",
+    stat2: lang === 'ar' ? "خبراء متخصصين" : "Specialized Experts",
+
+    visionTitle: lang === 'ar' ? "رؤيتنا" : "Our Vision",
+    visionDesc: lang === 'ar' 
+      ? "أن نكون الشريك الرقمي الأول للقطاع الطبي في المنطقة، من خلال تقديم حلول مبتكرة تساهم في تطوير منظومة الرعاية الصحية ورفع كفاءتها."
+      : "To be the leading digital partner in the medical sector in the region, providing innovative solutions that help improve the healthcare system and enhance efficiency.",
+
+    missionTitle: lang === 'ar' ? "رسالتنا" : "Our Mission",
+    missionDesc: lang === 'ar'
+      ? "تمكين مقدمي الخدمات الطبية من النمو والتوسع عبر حلول رقمية وتسويقية متكاملة، تساعدهم على تحسين الأداء، زيادة عدد المرضى، وبناء أنظمة عمل أكثر تنظيمًا واحترافية."
+      : "Empowering healthcare providers to grow and expand through integrated digital and marketing solutions, helping them improve performance, increase patient numbers, and build more organized and professional work systems.",
+
+    valuesTitle: lang === 'ar' ? "قيمنا" : "Our Values",
+    ctaTitle: lang === 'ar' ? "هل تريد تطوير أعمالك الطبية؟" : "Do you want to develop your medical business?",
+    ctaDesc: lang === 'ar'
+      ? "تواصل مع فريقنا اليوم للحصول على استشارة مجانية واكتشف كيف يمكننا مساعدتك في تحقيق أهدافك"
+      : "Contact our team today for a free consultation and discover how we can help you achieve your goals.",
+    ctaBtn: lang === 'ar' ? "تواصل معنا الآن" : "Contact Us Now",
+
+    // ✅ نص التولتيب للواتساب
+    whatsappTooltip: lang === 'ar' ? "تواصل مع البوت" : "Contact Bot"
+  };
+
   const values = [
-    { id: 1, icon: <FaShieldAlt />, title: "الاحترافية", description: "نلتزم بأعلى معايير الجودة في كل ما نقدمه", color: "#0E74AB" },
-    { id: 2, icon: <FaLightbulb />, title: "الابتكار", description: "نطور حلولاً ذكية تواكب التغيرات السريعة في السوق", color: "#0E74AB" },
-    { id: 3, icon: <FaHandshake />, title: "الشفافية", description: "نؤمن بالوضوح والثقة في جميع تعاملاتنا", color: "#0E74AB" },
-    { id: 4, icon: <FaChartLine />, title: "النتائج", description: "نركز على تحقيق نتائج حقيقية وقابلة للقياس", color: "#0E74AB" },
-    { id: 5, icon: <FaUsers />, title: "الشراكة", description: "ننجح عندما ينجح عملاؤنا، لذلك نبني علاقات طويلة المدى", color: "#0E74AB" }
+    { id: 1, icon: <FaShieldAlt />, title: lang === 'ar' ? "الاحترافية" : "Professionalism", description: lang === 'ar' ? "نلتزم بأعلى معايير الجودة في كل ما نقدمه" : "We adhere to the highest quality standards in everything we provide", color: "#0E74AB" },
+    { id: 2, icon: <FaLightbulb />, title: lang === 'ar' ? "الابتكار" : "Innovation", description: lang === 'ar' ? "نطور حلولاً ذكية تواكب التغيرات السريعة في السوق" : "We develop smart solutions that keep pace with rapid market changes", color: "#0E74AB" },
+    { id: 3, icon: <FaHandshake />, title: lang === 'ar' ? "الشفافية" : "Transparency", description: lang === 'ar' ? "نؤمن بالوضوح والثقة في جميع تعاملاتنا" : "We believe in clarity and trust in all our dealings", color: "#0E74AB" },
+    { id: 4, icon: <FaChartLine />, title: lang === 'ar' ? "النتائج" : "Results", description: lang === 'ar' ? "نركز على تحقيق نتائج حقيقية وقابلة للقياس" : "We focus on achieving real and measurable results", color: "#0E74AB" },
+    { id: 5, icon: <FaUsers />, title: lang === 'ar' ? "الشراكة" : "Partnership", description: lang === 'ar' ? "ننجح عندما ينجح عملاؤنا، لذلك نبني علاقات طويلة المدى" : "We succeed when our clients succeed, building long-term relationships", color: "#0E74AB" }
   ];
 
-  const handleLearnMore = () => {
-    alert("مرحباً بك! سيتم نقلك إلى صفحة الخدمات");
-  };
+  const handleLearnMore = () => alert(texts.discoverBtn);
+  const handleContactUs = () => alert(texts.contactBtn);
+  const handleValueClick = (title) => alert(title);
 
-  const handleContactUs = () => {
-    alert("جاري تحويلك إلى صفحة التواصل");
-  };
-
-  const handleValueClick = (title) => {
-    alert(`قيمتنا: ${title}`);
+  // ✅ دالة فتح الواتساب
+  const handleWhatsAppClick = () => {
+    window.open("https://wa.me/+201037334294", "_blank");
   };
 
   return (
     <>
-      
+      {/* Language Switcher */}
+      <LangSwitcher lang={lang} setLang={handleLangChange} />
 
       {/* Hero Section */}
       <section className="about-hero">
         <div className="hero-content">
           <div className="hero-badge">
-            <FaHeartbeat /> من نحن
+            <FaHeartbeat /> {texts.heroBadge}
           </div>
-          <h1>
-            شريكك الرقمي <span>للتميز الطبي</span>
-          </h1>
-          <p>
-            نُمكّن المؤسسات الصحية من تحقيق نمو حقيقي في عصر التحول الرقمي من خلال حلول متكاملة وتقنيات ذكية
-          </p>
+          <h1>{texts.heroTitle}</h1>
+          <p>{texts.heroDesc}</p>
           <div className="hero-buttons">
-            <button className="btn-primary" onClick={handleLearnMore}>اكتشف خدماتنا</button>
-            <button className="btn-secondary" onClick={handleContactUs}>تواصل معنا</button>
+            <button className="btn-primary" onClick={handleLearnMore}>{texts.discoverBtn}</button>
+            <button className="btn-secondary" onClick={handleContactUs}>{texts.contactBtn}</button>
           </div>
         </div>
       </section>
@@ -77,23 +119,13 @@ const About = () => {
         <div className="container">
           <div className="desc-grid">
             <div className="desc-content">
-              <h2>نبذة عن الشركة</h2>
-              <p>
-                نحن شركة متخصصة في تقديم حلول رقمية متكاملة للقطاع الطبي، نعمل على تمكين المؤسسات الصحية من تحقيق نمو حقيقي في عصر التحول الرقمي.
-              </p>
-              <p>
-                نساعد العيادات، المراكز الطبية، والمستشفيات على تطوير أعمالها من خلال دمج التكنولوجيا الذكية مع استراتيجيات تسويقية فعّالة وأنظمة تشغيل متطورة. كل ما نقدمه مبني على فهم عميق لطبيعة السوق الطبي واحتياجات المرضى، بهدف تحسين الأداء وخلق تجربة صحية أكثر كفاءة واحترافية.
-              </p>
-              <p>
-                نؤمن أن النجاح في المجال الطبي اليوم لا يعتمد فقط على جودة الخدمة، بل على القدرة على الإدارة الذكية، والوصول الصحيح للمرضى، وبناء حضور رقمي قوي ومستدام.
-              </p>
+              <h2>{texts.companyTitle}</h2>
+              <p>{texts.companyDesc1}</p>
+              <p>{texts.companyDesc2}</p>
+              <p>{texts.companyDesc3}</p>
               <div className="desc-stats">
-                <div className="stat-item">
-                  <div className="stat-label">أحدث التقنيات</div>
-                </div>
-                <div className="stat-item">
-                  <div className="stat-label">خبراء متخصصين</div>
-                </div>
+                <div className="stat-item"><div className="stat-label">{texts.stat1}</div></div>
+                <div className="stat-item"><div className="stat-label">{texts.stat2}</div></div>
               </div>
             </div>
             <div className="desc-image">
@@ -111,22 +143,14 @@ const About = () => {
         <div className="container">
           <div className="vm-grid">
             <div className="vm-card">
-              <div className="vm-icon">
-                <FaEye />
-              </div>
-              <h3>رؤيتنا</h3>
-              <p>
-                أن نكون الشريك الرقمي الأول للقطاع الطبي في المنطقة، من خلال تقديم حلول مبتكرة تساهم في تطوير منظومة الرعاية الصحية ورفع كفاءتها.
-              </p>
+              <div className="vm-icon"><FaEye /></div>
+              <h3>{texts.visionTitle}</h3>
+              <p>{texts.visionDesc}</p>
             </div>
             <div className="vm-card">
-              <div className="vm-icon">
-                <TbTarget />
-              </div>
-              <h3>رسالتنا</h3>
-              <p>
-                تمكين مقدمي الخدمات الطبية من النمو والتوسع عبر حلول رقمية وتسويقية متكاملة، تساعدهم على تحسين الأداء، زيادة عدد المرضى، وبناء أنظمة عمل أكثر تنظيمًا واحترافية.
-              </p>
+              <div className="vm-icon"><TbTarget /></div>
+              <h3>{texts.missionTitle}</h3>
+              <p>{texts.missionDesc}</p>
             </div>
           </div>
         </div>
@@ -134,17 +158,11 @@ const About = () => {
 
       {/* Values Section */}
       <section className="values-section">
-        <h2 className="section-title">قيمنا</h2>
+        <h2 className="section-title">{texts.valuesTitle}</h2>
         <div className="values-grid">
           {values.map((value) => (
-            <div 
-              key={value.id} 
-              className="value-card"
-              onClick={() => handleValueClick(value.title)}
-            >
-              <div className="value-icon" style={{ color: value.color }}>
-                {value.icon}
-              </div>
+            <div key={value.id} className="value-card" onClick={() => handleValueClick(value.title)}>
+              <div className="value-icon" style={{ color: value.color }}>{value.icon}</div>
               <h3>{value.title}</h3>
               <p>{value.description}</p>
             </div>
@@ -155,17 +173,24 @@ const About = () => {
       {/* CTA Section */}
       <section className="cta-section">
         <div className="cta-card">
-          <h3>هل تريد تطوير أعمالك الطبية؟</h3>
-          <p>
-            تواصل مع فريقنا اليوم للحصول على استشارة مجانية واكتشف كيف يمكننا مساعدتك في تحقيق أهدافك
-          </p>
+          <h3>{texts.ctaTitle}</h3>
+          <p>{texts.ctaDesc}</p>
           <button className="btn-primary" onClick={handleContactUs}>
-            تواصل معنا الآن <FaArrowRight style={{ marginRight: "8px" }} />
+            {texts.ctaBtn} <FaArrowRight style={{ marginRight: "8px" }} />
           </button>
         </div>
       </section>
-      {/* Fixed WhatsApp Icon */}
 
+      {/* ✅ زر الواتساب العائم فقط بالصورة */}
+     {/* ✅ زر الواتساب العائم مع الصورة بدلاً من الإيموجي */}
+<div className="whatsapp-float" onClick={handleWhatsAppClick}>
+  <img 
+    src={whatsappBotImage} 
+    alt="WhatsApp Bot" 
+    style={{ width: "50px", height: "50px", borderRadius: "50%", objectFit: "cover" }} 
+  />
+  <div className="whatsapp-tooltip">{texts.whatsappTooltip}</div>
+</div>
     </>
   );
 };

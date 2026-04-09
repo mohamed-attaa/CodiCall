@@ -8,7 +8,13 @@ import {
   FaRegBuilding, FaInstagram, FaFacebook, 
 } from "react-icons/fa";
 
+// ✅ استيراد الصورة من مجلد assets
+import whatsappBotImage from "../assets/robot.png.jpeg";
+
 const Services = () => {
+  // Language state
+  const [lang, setLang] = useState("ar"); // 'ar' or 'en'
+
   // Hero Slider Images
   const images = [
     "https://plus.unsplash.com/premium_photo-1682141140357-4283cd7aae8b?q=80&w=1032&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
@@ -22,262 +28,564 @@ const Services = () => {
       setCurrent((prev) => (prev + 1) % images.length);
     }, 4000);
     return () => clearInterval(interval);
-  }, );
+  }, [images.length]);
 
-  // Service Categories
-  const serviceCategories = [
-    {
-      id: 1,
-      title: "تصميم مواقع طبية",
-      description: "تصميم مواقع احترافي للعيادات والمستشفيات",
-      icon: <FaLaptopCode />,
-      color: "#0E74AB",
-      features: [
-        { text: "مواقع العيادات المتخصصة", icon: <FaHospitalUser /> },
-        { text: "مواقع المستشفيات الكبرى", icon: <FaHospitalUser /> },
-        { text: "منصات طبية متكاملة", icon: <FaRegBuilding /> },
-        { text: "الحجز الإلكتروني", icon: <FaCalendarCheck /> }
-      ],
-      stats: [
-        { number: "50+", label: "موقع تم تنفيذه" },
-        { number: "30+", label: "عيادة متخصصة" }
-      ],
-      tags: ["clinic", "مستشفى", "عيادات"]
-    },
-    {
-      id: 2,
-      title: "تطوير أنظمة إدارة",
-      description: "حلول متكاملة لإدارة الحجوزات والمرضى",
-      icon: <FaDatabase />,
-      color: "#0E74AB",
-      features: [
-        { text: "نظام إدارة المستشفيات", icon: <FaHospitalUser /> },
-        { text: "إدارة المرضى", icon: <FaUserMd /> },
-        { text: "نظام حجوزات ذكي", icon: <FaCalendarCheck /> },
-        { text: "تقارير تحليلية", icon: <FaFileAlt /> }
-      ],
-      stats: [
-        { number: "100+", label: "نظام مُدار" },
-        { number: "10K+", label: "مرضى مسجلين" }
-      ],
-      tags: ["أنظمة إدارة", "الحجوزات", "تقارير"]
-    },
-    {
-      id: 3,
-      title: "بوتات ذكية",
-      description: "روبوتات محادثة ذكية للمساعدة في الحجوزات",
-      icon: <FaRobot />,
-      color: "#0E74AB",
-      features: [
-        { text: "بوتات حجز مواعيد ذكية", icon: <FaRobot /> },
-        { text: "مساعد طبي آلي", icon: <FaHeartbeat /> },
-        { text: "إجابة على استفسارات", icon: <FaHeadset /> },
-        { text: "تكامل مع الأنظمة", icon: <FaDatabase /> }
-      ],
-      stats: [
-        { number: "500+", label: "بوت تم تطويره" },
-        { number: "95%", label: "دقة الاستجابة" }
-      ],
-      tags: ["بوتات", "ذكاء اصطناعي", "AI"]
-    },
-    {
-      id: 4,
-      title: "براندنج وهوية بصرية",
-      description: "تصميم هوية متكاملة للعلامات التجارية الطبية",
-      icon: <FaPalette />,
-      color: "#0E74AB",
-      features: [
-        { text: "تصميم شعارات احترافية", icon: <FaPalette /> },
-        { text: "هوية بصرية متكاملة", icon: <FaRegBuilding /> },
-        { text: "دليل العلامة التجارية", icon: <FaFileAlt /> },
-        { text: "تصاميم للمطبوعات", icon: <FaInstagram /> }
-      ],
-      stats: [
-        { number: "200+", label: "شعار مصمم" },
-        { number: "98%", label: "رضا العملاء" }
-      ],
-      tags: ["براندنج", "شعار", "هوية بصرية"]
-    },
-    {
-      id: 5,
-      title: "تصميم جرافيك",
-      description: "تصاميم جرافيك احترافية للمطبوعات والإعلانات",
-      icon: <FaPalette />,
-      color: "#0E74AB",
-      features: [
-        { text: "تصميم منشورات طبية", icon: <FaInstagram /> },
-        { text: "انفوجرافيك طبي", icon: <FaChartBar /> },
-        { text: "تصاميم إعلانات", icon: <FaFacebook /> },
-        { text: "تصميم بروشورات", icon: <FaFileAlt /> }
-      ],
-      stats: [
-        { number: "1000+", label: "تصميم منفذ" },
-        { number: "4.9", label: "تقييم العملاء" }
-      ],
-      tags: ["جرافيك", "تصميم", "انفوجرافيك"]
-    },
-    {
-      id: 6,
-      title: "موشن جرافيك",
-      description: "فيديوهات موشن جرافيك احترافية للتعريف بالخدمات",
-      icon: <FaFilm />,
-      color: "#0E74AB",
-      features: [
-        { text: "فيديوهات تعريفية", icon: <FaFilm /> },
-        { text: "رسوم متحركة طبية", icon: <FaHeartbeat /> },
-        { text: "فيديوهات إعلانية", icon: <FaBullhorn /> },
-        { text: "قصص موشن جرافيك", icon: <FaVideo /> }
-      ],
-      stats: [
-        { number: "300+", label: "فيديو منفذ" },
-        { number: "2M+", label: "مشاهدة" }
-      ],
-      tags: ["موشن", "فيديو", "رسوم متحركة"]
-    },
-    {
-      id: 7,
-      title: "لوحات تحكم طبية",
-      description: "لوحات تحكم متقدمة لإدارة المستشفيات والعيادات",
-      icon: <FaTachometerAlt />,
-      color: "#0E74AB",
-      features: [
-        { text: "لوحة تحكم المستشفى", icon: <FaHospitalUser /> },
-        { text: "تقارير فورية", icon: <FaChartLine /> },
-        { text: "تحليلات الأداء", icon: <FaChartBar /> },
-        { text: "إدارة الموارد", icon: <FaDatabase /> }
-      ],
-      stats: [
-        { number: "50+", label: "لوحة تحكم" },
-        { number: "24/7", label: "متابعة" }
-      ],
-      tags: ["لوحات تحكم", "تقارير", "تحليلات"]
-    },
-    {
-      id: 8,
-      title: "تسويق رقمي طبي",
-      description: "حملات إعلانية ذكية للوصول لمرضى جدد",
-      icon: <FaBullhorn />,
-      color: "#0E74AB",
-      features: [
-        { text: "إعلانات ممولة", icon: <FaFacebook /> },
-        { text: "إدارة وسائل التواصل", icon: <FaInstagram /> },
-        { text: "تحسين محركات البحث", icon: <FaChartLine /> },
-        { text: "استراتيجيات تسويق", icon: <FaBullhorn /> }
-      ],
-      stats: [
-        { number: "500+", label: "حملة ناجحة" },
-        { number: "1M+", label: "وصول شهري" }
-      ],
-      tags: ["تسويق", "إعلانات", "clinic"]
-    },
-    {
-      id: 9,
-      title: "استشارات طبية عن بعد",
-      description: "منصة متكاملة للاستشارات الطبية بالفيديو",
-      icon: <FaVideo />,
-      color: "#0E74AB",
-      features: [
-        { text: "مكالمات فيديو عالية الجودة", icon: <FaVideo /> },
-        { text: "جدولة المواعيد", icon: <FaClock /> },
-        { text: "ملفات المرضى الرقمية", icon: <FaUserMd /> },
-        { text: "تكامل مع الأنظمة", icon: <FaDatabase /> }
-      ],
-      stats: [
-        { number: "1000+", label: "استشارة شهرياً" },
-        { number: "98%", label: "رضا المرضى" }
-      ],
-      tags: ["استشارات", "فيديو", "عن بعد"]
-    },
-    {
-      id: 10,
-      title: "تطبيقات الجوال الطبية",
-      description: "تطبيقات ذكية للمرضى والأطباء للمتابعة",
-      icon: <FaMobileAlt />,
-      color: "#0E74AB",
-      features: [
-        { text: "تطبيقات iOS و Android", icon: <FaMobileAlt /> },
-        { text: "تذكير بالمواعيد", icon: <FaClock /> },
-        { text: "متابعة الحالة الصحية", icon: <FaHeartbeat /> },
-        { text: "مراسلة فورية", icon: <FaHeadset /> }
-      ],
-      stats: [
-        { number: "10K+", label: "تحميل" },
-        { number: "4.8", label: "تقييم" }
-      ],
-      tags: ["تطبيقات", "موبايل", "صحة"]
-    },
-    {
-      id: 11,
-      title: "حلول السحابة الطبية",
-      description: "تخزين آمن للملفات الطبية على السحابة",
-      icon: <FaCloudUploadAlt />,
-      color: "#0E74AB",
-      features: [
-        { text: "تخزين آمن للبيانات", icon: <FaShieldAlt /> },
-        { text: "نسخ احتياطي تلقائي", icon: <FaCloudUploadAlt /> },
-        { text: "وصول عن بعد", icon: <FaMobileAlt /> },
-        { text: "تشفير متقدم", icon: <FaShieldAlt /> }
-      ],
-      stats: [
-        { number: "99.9%", label: "أمان البيانات" },
-        { number: "24/7", label: "توفر" }
-      ],
-      tags: ["سحابة", "أمان", "تخزين"]
-    },
-    {
-      id: 12,
-      title: "تحليلات طبية متقدمة",
-      description: "ذكاء اصطناعي لتحليل البيانات الطبية",
-      icon: <FaChartLine />,
-      color: "#0E74AB",
-      features: [
-        { text: "تحليل أداء العيادات", icon: <FaTachometerAlt /> },
-        { text: "توقعات المرضى", icon: <FaRobot /> },
-        { text: "تقارير فورية", icon: <FaFileAlt /> },
-        { text: "ذكاء اصطناعي", icon: <FaChartLine /> }
-      ],
-      stats: [
-        { number: "95%", label: "دقة التحليل" },
-        { number: "50+", label: "مؤشر أداء" }
-      ],
-      tags: ["تحليلات", "ذكاء اصطناعي", "تقارير"]
-    }
-  ];
+  // WhatsApp number
+  const whatsappNumber = "201037334294";
 
-  // Additional Features
-  const additionalFeatures = [
-    {
-      id: 1,
-      title: "دعم فني على مدار الساعة",
-      description: "فريق دعم متخصص جاهز للإجابة على استفساراتك 24/7",
-      icon: <FaHeadset />,
-      color: "#0E74AB"
+  // Function to open WhatsApp with a custom message
+  const handleWhatsApp = (message) => {
+    const encodedMessage = encodeURIComponent(message);
+    window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, "_blank");
+  };
+
+  // Translations object
+  const translations = {
+    // Hero section
+    hero: {
+      ar: {
+        title: "خدماتنا الطبية المتكاملة",
+        subtitle: "نقدم حلولاً رقمية متطورة للقطاع الطبي، تجمع بين التكنولوجيا الحديثة والخبرة الطبية لتقديم أفضل الخدمات للمرضى ومقدمي الرعاية الصحية",
+        btnOrder: "اطلب الخدمة الآن",
+        btnLearn: "تعرف على خدماتنا"
+      },
+      en: {
+        title: "Our Integrated Medical Services",
+        subtitle: "We provide advanced digital solutions for the healthcare sector, combining modern technology with medical expertise to deliver the best services for patients and healthcare providers",
+        btnOrder: "Order Service Now",
+        btnLearn: "Learn About Our Services"
+      }
     },
-    {
-      id: 2,
-      title: "أمان وحماية البيانات",
-      description: "تشفير متقدم لحماية بيانات المرضى والملفات الطبية",
-      icon: <FaShieldAlt />,
-      color: "#0E74AB"
+
+    // Section headers
+    sectionHeaders: {
+      ar: {
+        servicesTitle: "خدماتنا المميزة",
+        servicesSubtitle: "نقدم مجموعة متكاملة من الحلول الرقمية المتطورة لتلبية احتياجات القطاع الطبي",
+        whyTitle: "لماذا تختار خدماتنا؟",
+        whySubtitle: "نتميز بتقديم حلول متكاملة تجمع بين الخبرة التقنية والفهم العميق لاحتياجات القطاع الطبي",
+        ctaTitle: "جاهز لتطوير مؤسستك الطبية؟",
+        ctaSubtitle: "تواصل معنا الآن للحصول على استشارة مجانية وابدأ رحلة التحول الرقمي",
+        ctaBtn: "احصل على استشارة مجانية"
+      },
+      en: {
+        servicesTitle: "Our Featured Services",
+        servicesSubtitle: "We offer a comprehensive set of advanced digital solutions to meet the needs of the healthcare sector",
+        whyTitle: "Why Choose Our Services?",
+        whySubtitle: "We stand out by providing integrated solutions that combine technical expertise with deep understanding of healthcare needs",
+        ctaTitle: "Ready to Develop Your Medical Institution?",
+        ctaSubtitle: "Contact us now for a free consultation and start your digital transformation journey",
+        ctaBtn: "Get a Free Consultation"
+      }
     },
-    {
-      id: 3,
-      title: "تكامل مع الأنظمة الحالية",
-      description: "سهولة التكامل مع أنظمة المستشفيات والعيادات الحالية",
-      icon: <FaDatabase />,
-      color: "#0E74AB"
+
+    // Service categories data (translated)
+    serviceCategories: {
+      ar: [
+        {
+          title: "تصميم مواقع طبية",
+          description: "تصميم مواقع احترافي للعيادات والمستشفيات",
+          tags: ["clinic", "مستشفى", "عيادات"],
+          features: [
+            { text: "مواقع العيادات المتخصصة", icon: <FaHospitalUser /> },
+            { text: "مواقع المستشفيات الكبرى", icon: <FaHospitalUser /> },
+            { text: "منصات طبية متكاملة", icon: <FaRegBuilding /> },
+            { text: "الحجز الإلكتروني", icon: <FaCalendarCheck /> }
+          ],
+          stats: [
+            { number: "50+", label: "موقع تم تنفيذه" },
+            { number: "30+", label: "عيادة متخصصة" }
+          ]
+        },
+        {
+          title: "تطوير أنظمة إدارة",
+          description: "حلول متكاملة لإدارة الحجوزات والمرضى",
+          tags: ["أنظمة إدارة", "الحجوزات", "تقارير"],
+          features: [
+            { text: "نظام إدارة المستشفيات", icon: <FaHospitalUser /> },
+            { text: "إدارة المرضى", icon: <FaUserMd /> },
+            { text: "نظام حجوزات ذكي", icon: <FaCalendarCheck /> },
+            { text: "تقارير تحليلية", icon: <FaFileAlt /> }
+          ],
+          stats: [
+            { number: "100+", label: "نظام مُدار" },
+            { number: "10K+", label: "مرضى مسجلين" }
+          ]
+        },
+        {
+          title: "بوتات ذكية",
+          description: "روبوتات محادثة ذكية للمساعدة في الحجوزات",
+          tags: ["بوتات", "ذكاء اصطناعي", "AI"],
+          features: [
+            { text: "بوتات حجز مواعيد ذكية", icon: <FaRobot /> },
+            { text: "مساعد طبي آلي", icon: <FaHeartbeat /> },
+            { text: "إجابة على استفسارات", icon: <FaHeadset /> },
+            { text: "تكامل مع الأنظمة", icon: <FaDatabase /> }
+          ],
+          stats: [
+            { number: "500+", label: "بوت تم تطويره" },
+            { number: "95%", label: "دقة الاستجابة" }
+          ]
+        },
+        {
+          title: "براندنج وهوية بصرية",
+          description: "تصميم هوية متكاملة للعلامات التجارية الطبية",
+          tags: ["براندنج", "شعار", "هوية بصرية"],
+          features: [
+            { text: "تصميم شعارات احترافية", icon: <FaPalette /> },
+            { text: "هوية بصرية متكاملة", icon: <FaRegBuilding /> },
+            { text: "دليل العلامة التجارية", icon: <FaFileAlt /> },
+            { text: "تصاميم للمطبوعات", icon: <FaInstagram /> }
+          ],
+          stats: [
+            { number: "200+", label: "شعار مصمم" },
+            { number: "98%", label: "رضا العملاء" }
+          ]
+        },
+        {
+          title: "تصميم جرافيك",
+          description: "تصاميم جرافيك احترافية للمطبوعات والإعلانات",
+          tags: ["جرافيك", "تصميم", "انفوجرافيك"],
+          features: [
+            { text: "تصميم منشورات طبية", icon: <FaInstagram /> },
+            { text: "انفوجرافيك طبي", icon: <FaChartBar /> },
+            { text: "تصاميم إعلانات", icon: <FaFacebook /> },
+            { text: "تصميم بروشورات", icon: <FaFileAlt /> }
+          ],
+          stats: [
+            { number: "1000+", label: "تصميم منفذ" },
+            { number: "4.9", label: "تقييم العملاء" }
+          ]
+        },
+        {
+          title: "موشن جرافيك",
+          description: "فيديوهات موشن جرافيك احترافية للتعريف بالخدمات",
+          tags: ["موشن", "فيديو", "رسوم متحركة"],
+          features: [
+            { text: "فيديوهات تعريفية", icon: <FaFilm /> },
+            { text: "رسوم متحركة طبية", icon: <FaHeartbeat /> },
+            { text: "فيديوهات إعلانية", icon: <FaBullhorn /> },
+            { text: "قصص موشن جرافيك", icon: <FaVideo /> }
+          ],
+          stats: [
+            { number: "300+", label: "فيديو منفذ" },
+            { number: "2M+", label: "مشاهدة" }
+          ]
+        },
+        {
+          title: "لوحات تحكم طبية",
+          description: "لوحات تحكم متقدمة لإدارة المستشفيات والعيادات",
+          tags: ["لوحات تحكم", "تقارير", "تحليلات"],
+          features: [
+            { text: "لوحة تحكم المستشفى", icon: <FaHospitalUser /> },
+            { text: "تقارير فورية", icon: <FaChartLine /> },
+            { text: "تحليلات الأداء", icon: <FaChartBar /> },
+            { text: "إدارة الموارد", icon: <FaDatabase /> }
+          ],
+          stats: [
+            { number: "50+", label: "لوحة تحكم" },
+            { number: "24/7", label: "متابعة" }
+          ]
+        },
+        {
+          title: "تسويق رقمي طبي",
+          description: "حملات إعلانية ذكية للوصول لمرضى جدد",
+          tags: ["تسويق", "إعلانات", "clinic"],
+          features: [
+            { text: "إعلانات ممولة", icon: <FaFacebook /> },
+            { text: "إدارة وسائل التواصل", icon: <FaInstagram /> },
+            { text: "تحسين محركات البحث", icon: <FaChartLine /> },
+            { text: "استراتيجيات تسويق", icon: <FaBullhorn /> }
+          ],
+          stats: [
+            { number: "500+", label: "حملة ناجحة" },
+            { number: "1M+", label: "وصول شهري" }
+          ]
+        },
+        {
+          title: "استشارات طبية عن بعد",
+          description: "منصة متكاملة للاستشارات الطبية بالفيديو",
+          tags: ["استشارات", "فيديو", "عن بعد"],
+          features: [
+            { text: "مكالمات فيديو عالية الجودة", icon: <FaVideo /> },
+            { text: "جدولة المواعيد", icon: <FaClock /> },
+            { text: "ملفات المرضى الرقمية", icon: <FaUserMd /> },
+            { text: "تكامل مع الأنظمة", icon: <FaDatabase /> }
+          ],
+          stats: [
+            { number: "1000+", label: "استشارة شهرياً" },
+            { number: "98%", label: "رضا المرضى" }
+          ]
+        },
+        {
+          title: "تطبيقات الجوال الطبية",
+          description: "تطبيقات ذكية للمرضى والأطباء للمتابعة",
+          tags: ["تطبيقات", "موبايل", "صحة"],
+          features: [
+            { text: "تطبيقات iOS و Android", icon: <FaMobileAlt /> },
+            { text: "تذكير بالمواعيد", icon: <FaClock /> },
+            { text: "متابعة الحالة الصحية", icon: <FaHeartbeat /> },
+            { text: "مراسلة فورية", icon: <FaHeadset /> }
+          ],
+          stats: [
+            { number: "10K+", label: "تحميل" },
+            { number: "4.8", label: "تقييم" }
+          ]
+        },
+        {
+          title: "حلول السحابة الطبية",
+          description: "تخزين آمن للملفات الطبية على السحابة",
+          tags: ["سحابة", "أمان", "تخزين"],
+          features: [
+            { text: "تخزين آمن للبيانات", icon: <FaShieldAlt /> },
+            { text: "نسخ احتياطي تلقائي", icon: <FaCloudUploadAlt /> },
+            { text: "وصول عن بعد", icon: <FaMobileAlt /> },
+            { text: "تشفير متقدم", icon: <FaShieldAlt /> }
+          ],
+          stats: [
+            { number: "99.9%", label: "أمان البيانات" },
+            { number: "24/7", label: "توفر" }
+          ]
+        },
+        {
+          title: "تحليلات طبية متقدمة",
+          description: "ذكاء اصطناعي لتحليل البيانات الطبية",
+          tags: ["تحليلات", "ذكاء اصطناعي", "تقارير"],
+          features: [
+            { text: "تحليل أداء العيادات", icon: <FaTachometerAlt /> },
+            { text: "توقعات المرضى", icon: <FaRobot /> },
+            { text: "تقارير فورية", icon: <FaFileAlt /> },
+            { text: "ذكاء اصطناعي", icon: <FaChartLine /> }
+          ],
+          stats: [
+            { number: "95%", label: "دقة التحليل" },
+            { number: "50+", label: "مؤشر أداء" }
+          ]
+        }
+      ],
+      en: [
+        {
+          title: "Medical Website Design",
+          description: "Professional website design for clinics and hospitals",
+          tags: ["clinic", "hospital", "clinics"],
+          features: [
+            { text: "Specialized Clinic Websites", icon: <FaHospitalUser /> },
+            { text: "Major Hospital Websites", icon: <FaHospitalUser /> },
+            { text: "Integrated Medical Platforms", icon: <FaRegBuilding /> },
+            { text: "Online Booking", icon: <FaCalendarCheck /> }
+          ],
+          stats: [
+            { number: "50+", label: "Websites Delivered" },
+            { number: "30+", label: "Specialized Clinics" }
+          ]
+        },
+        {
+          title: "Management Systems Development",
+          description: "Integrated solutions for booking and patient management",
+          tags: ["Management Systems", "Bookings", "Reports"],
+          features: [
+            { text: "Hospital Management System", icon: <FaHospitalUser /> },
+            { text: "Patient Management", icon: <FaUserMd /> },
+            { text: "Smart Booking System", icon: <FaCalendarCheck /> },
+            { text: "Analytical Reports", icon: <FaFileAlt /> }
+          ],
+          stats: [
+            { number: "100+", label: "Systems Managed" },
+            { number: "10K+", label: "Registered Patients" }
+          ]
+        },
+        {
+          title: "Smart Bots",
+          description: "Intelligent chatbots to assist with bookings",
+          tags: ["Bots", "AI", "Artificial Intelligence"],
+          features: [
+            { text: "Smart Appointment Booking Bots", icon: <FaRobot /> },
+            { text: "Automated Medical Assistant", icon: <FaHeartbeat /> },
+            { text: "Answer Inquiries", icon: <FaHeadset /> },
+            { text: "System Integration", icon: <FaDatabase /> }
+          ],
+          stats: [
+            { number: "500+", label: "Bots Developed" },
+            { number: "95%", label: "Response Accuracy" }
+          ]
+        },
+        {
+          title: "Branding & Visual Identity",
+          description: "Complete identity design for medical brands",
+          tags: ["Branding", "Logo", "Visual Identity"],
+          features: [
+            { text: "Professional Logo Design", icon: <FaPalette /> },
+            { text: "Integrated Visual Identity", icon: <FaRegBuilding /> },
+            { text: "Brand Guideline", icon: <FaFileAlt /> },
+            { text: "Print Design", icon: <FaInstagram /> }
+          ],
+          stats: [
+            { number: "200+", label: "Logos Designed" },
+            { number: "98%", label: "Client Satisfaction" }
+          ]
+        },
+        {
+          title: "Graphic Design",
+          description: "Professional graphic designs for print and advertising",
+          tags: ["Graphic", "Design", "Infographic"],
+          features: [
+            { text: "Medical Post Design", icon: <FaInstagram /> },
+            { text: "Medical Infographics", icon: <FaChartBar /> },
+            { text: "Ad Design", icon: <FaFacebook /> },
+            { text: "Brochure Design", icon: <FaFileAlt /> }
+          ],
+          stats: [
+            { number: "1000+", label: "Designs Completed" },
+            { number: "4.9", label: "Client Rating" }
+          ]
+        },
+        {
+          title: "Motion Graphics",
+          description: "Professional motion graphics videos to introduce services",
+          tags: ["Motion", "Video", "Animation"],
+          features: [
+            { text: "Intro Videos", icon: <FaFilm /> },
+            { text: "Medical Animations", icon: <FaHeartbeat /> },
+            { text: "Ad Videos", icon: <FaBullhorn /> },
+            { text: "Motion Story Videos", icon: <FaVideo /> }
+          ],
+          stats: [
+            { number: "300+", label: "Videos Completed" },
+            { number: "2M+", label: "Views" }
+          ]
+        },
+        {
+          title: "Medical Dashboards",
+          description: "Advanced dashboards for hospital and clinic management",
+          tags: ["Dashboards", "Reports", "Analytics"],
+          features: [
+            { text: "Hospital Dashboard", icon: <FaHospitalUser /> },
+            { text: "Real-time Reports", icon: <FaChartLine /> },
+            { text: "Performance Analytics", icon: <FaChartBar /> },
+            { text: "Resource Management", icon: <FaDatabase /> }
+          ],
+          stats: [
+            { number: "50+", label: "Dashboards" },
+            { number: "24/7", label: "Monitoring" }
+          ]
+        },
+        {
+          title: "Medical Digital Marketing",
+          description: "Smart advertising campaigns to reach new patients",
+          tags: ["Marketing", "Ads", "clinic"],
+          features: [
+            { text: "Paid Ads", icon: <FaFacebook /> },
+            { text: "Social Media Management", icon: <FaInstagram /> },
+            { text: "Search Engine Optimization", icon: <FaChartLine /> },
+            { text: "Marketing Strategies", icon: <FaBullhorn /> }
+          ],
+          stats: [
+            { number: "500+", label: "Successful Campaigns" },
+            { number: "1M+", label: "Monthly Reach" }
+          ]
+        },
+        {
+          title: "Telemedicine Consultations",
+          description: "Integrated platform for video medical consultations",
+          tags: ["Consultations", "Video", "Remote"],
+          features: [
+            { text: "High-quality Video Calls", icon: <FaVideo /> },
+            { text: "Appointment Scheduling", icon: <FaClock /> },
+            { text: "Digital Patient Records", icon: <FaUserMd /> },
+            { text: "System Integration", icon: <FaDatabase /> }
+          ],
+          stats: [
+            { number: "1000+", label: "Monthly Consultations" },
+            { number: "98%", label: "Patient Satisfaction" }
+          ]
+        },
+        {
+          title: "Medical Mobile Apps",
+          description: "Smart apps for patients and doctors for follow-up",
+          tags: ["Apps", "Mobile", "Health"],
+          features: [
+            { text: "iOS & Android Apps", icon: <FaMobileAlt /> },
+            { text: "Appointment Reminders", icon: <FaClock /> },
+            { text: "Health Status Tracking", icon: <FaHeartbeat /> },
+            { text: "Instant Messaging", icon: <FaHeadset /> }
+          ],
+          stats: [
+            { number: "10K+", label: "Downloads" },
+            { number: "4.8", label: "Rating" }
+          ]
+        },
+        {
+          title: "Medical Cloud Solutions",
+          description: "Secure storage of medical records on the cloud",
+          tags: ["Cloud", "Security", "Storage"],
+          features: [
+            { text: "Secure Data Storage", icon: <FaShieldAlt /> },
+            { text: "Automatic Backup", icon: <FaCloudUploadAlt /> },
+            { text: "Remote Access", icon: <FaMobileAlt /> },
+            { text: "Advanced Encryption", icon: <FaShieldAlt /> }
+          ],
+          stats: [
+            { number: "99.9%", label: "Data Security" },
+            { number: "24/7", label: "Availability" }
+          ]
+        },
+        {
+          title: "Advanced Medical Analytics",
+          description: "AI for analyzing medical data",
+          tags: ["Analytics", "AI", "Reports"],
+          features: [
+            { text: "Clinic Performance Analysis", icon: <FaTachometerAlt /> },
+            { text: "Patient Predictions", icon: <FaRobot /> },
+            { text: "Real-time Reports", icon: <FaFileAlt /> },
+            { text: "Artificial Intelligence", icon: <FaChartLine /> }
+          ],
+          stats: [
+            { number: "95%", label: "Analysis Accuracy" },
+            { number: "50+", label: "KPIs" }
+          ]
+        }
+      ]
     },
-    {
-      id: 4,
-      title: "تقارير وتحليلات متقدمة",
-      description: "تقارير تفصيلية لتحسين أداء المؤسسة الطبية",
-      icon: <FaChartLine />,
-      color: "#0E74AB"
+
+    // Additional features
+    additionalFeatures: {
+      ar: [
+        {
+          title: "دعم فني على مدار الساعة",
+          description: "فريق دعم متخصص جاهز للإجابة على استفساراتك 24/7",
+          icon: <FaHeadset />,
+          color: "#0E74AB"
+        },
+        {
+          title: "أمان وحماية البيانات",
+          description: "تشفير متقدم لحماية بيانات المرضى والملفات الطبية",
+          icon: <FaShieldAlt />,
+          color: "#0E74AB"
+        },
+        {
+          title: "تكامل مع الأنظمة الحالية",
+          description: "سهولة التكامل مع أنظمة المستشفيات والعيادات الحالية",
+          icon: <FaDatabase />,
+          color: "#0E74AB"
+        },
+        {
+          title: "تقارير وتحليلات متقدمة",
+          description: "تقارير تفصيلية لتحسين أداء المؤسسة الطبية",
+          icon: <FaChartLine />,
+          color: "#0E74AB"
+        }
+      ],
+      en: [
+        {
+          title: "24/7 Technical Support",
+          description: "Dedicated support team ready to answer your inquiries around the clock",
+          icon: <FaHeadset />,
+          color: "#0E74AB"
+        },
+        {
+          title: "Data Security & Protection",
+          description: "Advanced encryption to protect patient data and medical records",
+          icon: <FaShieldAlt />,
+          color: "#0E74AB"
+        },
+        {
+          title: "Integration with Existing Systems",
+          description: "Easy integration with current hospital and clinic systems",
+          icon: <FaDatabase />,
+          color: "#0E74AB"
+        },
+        {
+          title: "Advanced Reports & Analytics",
+          description: "Detailed reports to improve the performance of your medical institution",
+          icon: <FaChartLine />,
+          color: "#0E74AB"
+        }
+      ]
+    },
+
+    // WhatsApp tooltip
+    whatsappTooltip: {
+      ar: "تواصل مع بوت المساعدة 📲",
+      en: "Contact Support Bot 📲"
+    },
+
+    // Button text in service cards
+    orderButton: {
+      ar: "اطلب الخدمة",
+      en: "Order Service"
+    },
+
+    // Features section header for service card
+    featuresHeader: {
+      ar: "المميزات",
+      en: "Features"
     }
-  ];
+  };
+
+  // Get current language data
+  const currentLang = lang;
+
+  // Helper to get translated service categories
+  const getServiceCategories = () => {
+    return translations.serviceCategories[currentLang].map((cat, idx) => ({
+      ...cat,
+      id: idx + 1,
+      icon: getIconForIndex(idx),
+      color: "#0E74AB"
+    }));
+  };
+
+  // Map icons to match original order
+  const getIconForIndex = (idx) => {
+    const icons = [
+      <FaLaptopCode />,
+      <FaDatabase />,
+      <FaRobot />,
+      <FaPalette />,
+      <FaPalette />,
+      <FaFilm />,
+      <FaTachometerAlt />,
+      <FaBullhorn />,
+      <FaVideo />,
+      <FaMobileAlt />,
+      <FaCloudUploadAlt />,
+      <FaChartLine />
+    ];
+    return icons[idx % icons.length];
+  };
+
+  const serviceCategories = getServiceCategories();
+  const additionalFeatures = translations.additionalFeatures[currentLang];
+
+  // Language switcher component
+  const LangSwitcher = () => (
+    <button
+      onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+      style={{
+        position: "fixed",
+        top: "80px",
+        right: "15px",
+        zIndex: 800,
+        background: "#0E74AB",
+        color: "white",
+        border: "none",
+        borderRadius: "40px",
+        padding: "8px 16px",
+        fontWeight: "bold",
+        cursor: "pointer",
+        transition: "all 0.3s ease",
+        fontFamily: "inherit",
+        boxShadow: "0 2px 8px rgba(0,0,0,0.2)"
+      }}
+    >
+      {lang === "ar" ? "English" : "العربية"}
+    </button>
+  );
 
   return (
-    <>
+    <div dir={lang === "ar" ? "rtl" : "ltr"}>
+      <LangSwitcher />
+
       <style>{`
         * {
           margin: 0;
@@ -285,13 +593,12 @@ const Services = () => {
           box-sizing: border-box;
         }
 
-        /* WhatsApp Button */
+        /* WhatsApp Button - تم التعديل لاستخدام الصورة */
         .whatsapp-float {
           position: fixed;
           bottom: 30px;
           right: 30px;
           z-index: 1000;
-          background: linear-gradient(135deg, #0E74AB, #153651);
           color: white;
           width: 60px;
           height: 60px;
@@ -299,16 +606,32 @@ const Services = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          font-size: 2rem;
           cursor: pointer;
           transition: all 0.3s;
-          box-shadow: 0 4px 15px rgba(14, 116, 171, 0.3);
           animation: pulse 2s infinite;
         }
         
         .whatsapp-float:hover {
           transform: scale(1.1);
-          box-shadow: 0 8px 25px rgba(14, 116, 171, 0.4);
+        }
+        
+        .whatsapp-tooltip {
+          position: absolute;
+          bottom: 70px;
+          right: 0;
+          background-color: #000;
+          color: #25D366;
+          padding: 5px 10px;
+          border-radius: 20px;
+          font-size: 12px;
+          white-space: nowrap;
+          opacity: 0;
+          transition: opacity 0.3s;
+          pointer-events: none;
+        }
+        
+        .whatsapp-float:hover .whatsapp-tooltip {
+          opacity: 1;
         }
         
         @keyframes pulse {
@@ -781,7 +1104,6 @@ const Services = () => {
           .whatsapp-float {
             width: 50px;
             height: 50px;
-            font-size: 1.6rem;
             bottom: 20px;
             right: 20px;
           }
@@ -799,21 +1121,24 @@ const Services = () => {
           .whatsapp-float {
             width: 45px;
             height: 45px;
-            font-size: 1.4rem;
             bottom: 15px;
             right: 15px;
           }
         }
       `}</style>
 
-      <a 
-  href="https://wa.me/201234567890?text=السلام%20عليكم%20أحتاج%20استشارة%20حول%20الخدمات%20الطبية" 
-  className="whatsapp-float"
-  target="_blank"
-  rel="noopener noreferrer"
->
-  <span style={{ fontSize: "50px" }}>🤖</span>
-</a>
+      {/* ✅ زر الواتساب العائم مع الصورة بدلاً من الإيموجي */}
+      <div 
+        className="whatsapp-float" 
+        onClick={() => handleWhatsApp("السلام عليكم، أحتاج استشارة حول الخدمات الطبية")}
+      >
+        <img 
+          src={whatsappBotImage} 
+          alt="WhatsApp Bot" 
+          style={{ width: "50px", height: "50px", borderRadius: "50%", objectFit: "cover" }} 
+        />
+        <div className="whatsapp-tooltip">{translations.whatsappTooltip[currentLang]}</div>
+      </div>
 
       {/* Hero Section */}
       <section className="hero-section">
@@ -829,15 +1154,26 @@ const Services = () => {
         </div>
         <div className="hero-overlay">
           <h1>
-            خدماتنا <span>الطبية المتكاملة</span>
+            {translations.hero[currentLang].title}
           </h1>
           <p>
-            نقدم حلولاً رقمية متطورة للقطاع الطبي، تجمع بين التكنولوجيا الحديثة والخبرة الطبية
-            لتقديم أفضل الخدمات للمرضى ومقدمي الرعاية الصحية
+            {translations.hero[currentLang].subtitle}
           </p>
           <div className="hero-buttons">
-            <button className="btn-primary">اطلب الخدمة الآن</button>
-            <button className="btn-secondary">تعرف على خدماتنا</button>
+            {/* ربط زر "اطلب الخدمة الآن" بالواتساب */}
+            <button 
+              className="btn-primary"
+              onClick={() => handleWhatsApp("السلام عليكم، أريد استشارة حول خدماتكم الطبية")}
+            >
+              {translations.hero[currentLang].btnOrder}
+            </button>
+            {/* زر "تعرف على خدماتنا" يمكن أن يمرر إلى قسم الخدمات (اختياري) */}
+            <button 
+              className="btn-secondary"
+              onClick={() => document.querySelector('.services-section')?.scrollIntoView({ behavior: 'smooth' })}
+            >
+              {translations.hero[currentLang].btnLearn}
+            </button>
           </div>
         </div>
       </section>
@@ -845,10 +1181,8 @@ const Services = () => {
       {/* Services Grid Section */}
       <section className="services-section">
         <div className="section-header">
-          <h2 className="section-title">خدماتنا المميزة</h2>
-          <p className="section-subtitle">
-            نقدم مجموعة متكاملة من الحلول الرقمية المتطورة لتلبية احتياجات القطاع الطبي
-          </p>
+          <h2 className="section-title">{translations.sectionHeaders[currentLang].servicesTitle}</h2>
+          <p className="section-subtitle">{translations.sectionHeaders[currentLang].servicesSubtitle}</p>
         </div>
         <div className="services-grid">
           {serviceCategories.map((service) => (
@@ -868,7 +1202,7 @@ const Services = () => {
               <div className="service-content">
                 <div className="features-list">
                   <div className="features-title">
-                    <FaCheckCircle /> المميزات
+                    <FaCheckCircle /> {translations.featuresHeader[currentLang]}
                   </div>
                   {service.features.map((feature, idx) => (
                     <div key={idx} className="feature-item">
@@ -885,8 +1219,12 @@ const Services = () => {
                     </div>
                   ))}
                 </div>
-                <button className="service-btn">
-                  اطلب الخدمة <FaArrowLeft />
+                {/* ربط زر "اطلب الخدمة" الخاص بكل خدمة بالواتساب مع إرسال اسم الخدمة */}
+                <button 
+                  className="service-btn"
+                  onClick={() => handleWhatsApp(`أريد طلب خدمة: ${service.title}`)}
+                >
+                  {translations.orderButton[currentLang]} <FaArrowLeft />
                 </button>
               </div>
             </div>
@@ -897,14 +1235,12 @@ const Services = () => {
       {/* Additional Features Section */}
       <section className="features-section">
         <div className="section-header">
-          <h2 className="section-title">لماذا تختار خدماتنا؟</h2>
-          <p className="section-subtitle">
-            نتميز بتقديم حلول متكاملة تجمع بين الخبرة التقنية والفهم العميق لاحتياجات القطاع الطبي
-          </p>
+          <h2 className="section-title">{translations.sectionHeaders[currentLang].whyTitle}</h2>
+          <p className="section-subtitle">{translations.sectionHeaders[currentLang].whySubtitle}</p>
         </div>
         <div className="features-grid">
           {additionalFeatures.map((feature) => (
-            <div key={feature.id} className="feature-card">
+            <div key={feature.title} className="feature-card">
               <div className="feature-icon">
                 {feature.icon}
               </div>
@@ -918,14 +1254,18 @@ const Services = () => {
       {/* CTA Section */}
       <section className="cta-section">
         <div className="cta-content">
-          <h2>جاهز لتطوير مؤسستك الطبية؟</h2>
-          <p>تواصل معنا الآن للحصول على استشارة مجانية وابدأ رحلة التحول الرقمي</p>
-          <button className="cta-btn">
-            احصل على استشارة مجانية <FaArrowLeft />
+          <h2>{translations.sectionHeaders[currentLang].ctaTitle}</h2>
+          <p>{translations.sectionHeaders[currentLang].ctaSubtitle}</p>
+          {/* ربط زر "احصل على استشارة مجانية" بالواتساب */}
+          <button 
+            className="cta-btn"
+            onClick={() => handleWhatsApp("السلام عليكم، أريد استشارة مجانية حول تطوير مؤسستي الطبية")}
+          >
+            {translations.sectionHeaders[currentLang].ctaBtn} <FaArrowLeft />
           </button>
         </div>
       </section>
-    </>
+    </div>
   );
 };
 

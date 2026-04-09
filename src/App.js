@@ -9,12 +9,13 @@ import Services from "./pages/services";
 import Contact from "./pages/contact";
 import Packages from "./pages/packages";
 import Portfolio from "./pages/portfolio";
-import Dashboard from "./pages/Dashboard"; // استيراد Dashboard.jsx
-import SignIn from "./pages/SignIn"; // استيراد SignIn.jsx
-import SignUp from "./pages/SignUp"; // استيراد SignUp.jsx
-import ChatBot from "./components/ChatBot"; // استيراد ChatBot
+import Dashboard from "./pages/Dashboard";
+import SignIn from "./pages/SignIn";
+import SignUp from "./pages/SignUp";
+import TermsConsent from "./pages/TermsConsent"; // صفحة الموافقة على الشروط
+import TermsPrivacy from "./pages/TermsPrivacy"; // صفحة الشروط والخصوصية
+import ChatBot from "./components/ChatBot";
 
-// ملف App.js نفسه لا يمكن استخدام useLocation مباشرة، لذلك نلفه في AppWrapper
 function AppWrapper() {
   return (
     <Router>
@@ -26,33 +27,38 @@ function AppWrapper() {
 function App() {
   const location = useLocation();
 
-  // تحديد الصفحات اللي يظهر فيها البوت فقط
+  // اظهار البوت فقط في About و Portfolio
   const showBot = location.pathname === "/about" || location.pathname === "/portfolio";
 
   return (
     <>
       <Navbar />
 
-      {/* اظهار البوت فقط في About و Portfolio */}
       {showBot && <ChatBot />}
 
       <Routes>
-        {/* الصفحة الرئيسية دائمًا أول ما يدخل أي زائر */}
+        {/* الصفحة الرئيسية */}
         <Route path="/" element={<Home />} />
 
-        {/* صفحات الموقع الأخرى */}
+        {/* صفحات الموقع */}
         <Route path="/about" element={<About />} />
         <Route path="/services" element={<Services />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/packages" element={<Packages />} />
         <Route path="/portfolio" element={<Portfolio />} />
-        <Route path="/dashboard" element={<Dashboard />} /> {/* رابط Dashboard */}
+        <Route path="/dashboard" element={<Dashboard />} />
 
-        {/* صفحات تسجيل الدخول والتسجيل */}
+        {/* تسجيل الدخول والتسجيل */}
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
 
-        {/* أي رابط غير موجود يرجع للصفحة الرئيسية */}
+        {/* صفحة الشروط والموافقة */}
+        <Route path="/terms-consent" element={<TermsConsent />} />
+
+        {/* صفحة Terms & Privacy */}
+        <Route path="/terms-privacy" element={<TermsPrivacy />} />
+
+        {/* أي رابط غير موجود يرجع للهوم */}
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
 
