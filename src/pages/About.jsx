@@ -10,7 +10,7 @@ import './About.css';
 import { LanguageContext } from "../context/LanguageContext";
 
 // ✅ استيراد الصورة من مجلد assets
-import whatsappBotImage from "../assets/robot.png.jpeg";
+import whatsappBotImage from "../assets/robot.png";
 
 // Language Switcher Component
 const LangSwitcher = ({ lang, setLang }) => (

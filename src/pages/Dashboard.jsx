@@ -1,4 +1,4 @@
-// SmartDashboard.jsx - Fully Integrated with All API Endpoints (No Syntax Errors)
+// SmartDashboard.jsx - Fully Responsive Dashboard with Mock Data
 import React, { useState, useEffect } from "react";
 import {
   FaCheckCircle,
@@ -23,118 +23,17 @@ import {
   FaTrash,
   FaEdit,
   FaEnvelope,
+  FaBars,
 } from "react-icons/fa";
 import { MdPendingActions, MdOutlineUpgrade, MdRefresh, MdWarning, MdPayment } from "react-icons/md";
 
-// ------------------------ API HELPER ------------------------
-const API_BASE = "https://your-fake-baseurl.com";
-
-const apiRequest = async (endpoint, method = "GET", body = null, token = null) => {
-  const headers = {
-    "Content-Type": "application/json",
-  };
-  if (token) headers["Authorization"] = `Bearer ${token}`;
-
-  const config = {
-    method,
-    headers,
-  };
-  if (body) config.body = JSON.stringify(body);
-
-  const response = await fetch(`${API_BASE}${endpoint}`, config);
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.message || "API request failed");
-  return data;
-};
-
-// ------------------------ AUTH SECTION COMPONENT ------------------------
-const AuthSection = ({ onLogin, onRegister, loading, error, lang }) => {
-  const [isLogin, setIsLogin] = useState(true);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-
-  const translations = {
-    ar: {
-      login: "تسجيل الدخول",
-      register: "إنشاء حساب",
-      email: "البريد الإلكتروني",
-      password: "كلمة المرور",
-      fullName: "الاسم الكامل",
-      switchToRegister: "ليس لديك حساب؟ سجل الآن",
-      switchToLogin: "لديك حساب؟ سجل دخول",
-    },
-    en: {
-      login: "Login",
-      register: "Register",
-      email: "Email",
-      password: "Password",
-      fullName: "Full Name",
-      switchToRegister: "No account? Register",
-      switchToLogin: "Have an account? Login",
-    },
-  };
-  const t = translations[lang];
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (isLogin) onLogin(email, password);
-    else onRegister(fullName, email, password);
-  };
-
-  return (
-    <div style={authStyles.container}>
-      <div style={authStyles.card}>
-        <h2>{isLogin ? t.login : t.register}</h2>
-        {error && <div style={authStyles.error}>{error}</div>}
-        <form onSubmit={handleSubmit}>
-          <input
-            type="email"
-            placeholder={t.email}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            style={authStyles.input}
-            required
-          />
-          <input
-            type="password"
-            placeholder={t.password}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            style={authStyles.input}
-            required
-          />
-          {!isLogin && (
-            <input
-              type="text"
-              placeholder={t.fullName}
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              style={authStyles.input}
-              required
-            />
-          )}
-          <button type="submit" disabled={loading} style={authStyles.button}>
-            {loading ? <FaSpinner className="spin" /> : (isLogin ? t.login : t.register)}
-          </button>
-        </form>
-        <p style={authStyles.switch} onClick={() => setIsLogin(!isLogin)}>
-          {isLogin ? t.switchToRegister : t.switchToLogin}
-        </p>
-      </div>
-    </div>
-  );
-};
-
 // ------------------------ MODAL COMPONENT ------------------------
 const Modal = ({ children, onClose, title }) => (
-  <div style={modalStyles.overlay} onClick={onClose}>
-    <div style={modalStyles.modal} onClick={(e) => e.stopPropagation()}>
+  <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-container" onClick={(e) => e.stopPropagation()}>
       <h3>{title}</h3>
       {children}
-      <button onClick={onClose} style={modalStyles.close}>
-        ×
-      </button>
+      <button className="modal-close" onClick={onClose}>×</button>
     </div>
   </div>
 );
@@ -143,20 +42,44 @@ const Modal = ({ children, onClose, title }) => (
 const SmartDashboard = () => {
   // ==================== LANGUAGE ====================
   const [lang, setLang] = useState("ar");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // ==================== AUTH STATE ====================
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [authLoading, setAuthLoading] = useState(false);
-  const [authError, setAuthError] = useState("");
-  const [token, setToken] = useState(localStorage.getItem("token") || null);
-  const [user, setUser] = useState(null);
+  // ==================== MOCK USER ====================
+  const [user] = useState({ fullName: "أحمد محمد" });
 
-  // ==================== DASHBOARD DATA STATE ====================
-  const [subscription, setSubscription] = useState(null);
-  const [projects, setProjects] = useState([]);
-  const [payments, setPayments] = useState({ history: [], currentStatus: "paid", lastPayment: null, nextPayment: null });
-  const [notifications, setNotifications] = useState([]);
-  const [activePackages, setActivePackages] = useState([]);
+  // ==================== DASHBOARD DATA STATE (MOCK) ====================
+  const [subscription, setSubscription] = useState({
+    plan: "الباقة الاحترافية",
+    name: "الباقة الاحترافية",
+    isActive: true,
+    price: "49 $ / شهرياً",
+    daysRemaining: 12,
+  });
+  const [projects, setProjects] = useState([
+    { id: 1, name: "تطوير موقع الشركة", status: "InProgress", progress: 65, dueDate: "2026-04-25", lastUpdate: "2026-04-09T10:30:00" },
+    { id: 2, name: "تصميم الهوية البصرية", status: "PendingReview", progress: 90, dueDate: "2026-04-15", lastUpdate: "2026-04-08T14:20:00" },
+    { id: 3, name: "تحسين محركات البحث", status: "Completed", progress: 100, dueDate: "2026-03-30", lastUpdate: "2026-03-29T09:15:00" },
+  ]);
+  const [payments, setPayments] = useState({
+    history: [
+      { id: 1, invoice: "INV-001", date: "2026-03-01", amount: "49 $", method: "Visa", status: "paid" },
+      { id: 2, invoice: "INV-002", date: "2026-02-01", amount: "49 $", method: "PayPal", status: "paid" },
+    ],
+    currentStatus: "paid",
+    lastPayment: { amount: "49 $", date: "2026-03-01" },
+    nextPayment: { amount: "49 $", date: "2026-04-01" },
+  });
+  const [notifications, setNotifications] = useState([
+    { id: 1, type: "subscription", message: "⚠️ اشتراكك ينتهي بعد 12 أيام!", time: new Date().toISOString(), read: false, priority: "high" },
+    { id: 2, type: "project", message: "مشروع 'تصميم الهوية البصرية' متأخر 3 أيام!", time: new Date(Date.now() - 86400000).toISOString(), read: false, priority: "critical" },
+  ]);
+  const [activePackages, setActivePackages] = useState([
+    { id: 1, name: "الباقة الأساسية", price: "29 $", maxProjects: 5 },
+    { id: 2, name: "الباقة المتقدمة", price: "49 $", maxProjects: 15 },
+    { id: 3, name: "الباقة الاحترافية", price: "99 $", maxProjects: 999 },
+  ]);
+
+  // Modal states
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showContactModal, setShowContactModal] = useState(false);
   const [showAddProjectModal, setShowAddProjectModal] = useState(false);
@@ -170,7 +93,7 @@ const SmartDashboard = () => {
   const [autoCheckEnabled, setAutoCheckEnabled] = useState(true);
   const [lastChecked, setLastChecked] = useState(new Date());
 
-  // ==================== TRANSLATIONS (abbreviated but complete) ====================
+  // ==================== TRANSLATIONS ====================
   const translations = {
     sidebar: {
       ar: { logo: "SmartPanel", menuDashboard: "لوحة التحكم", menuSubscription: "الاشتراك", menuPayments: "المدفوعات", menuNotifications: "الإشعارات", menuPortfolio: "الأعمال", autoCheckLabel: "تحديث تلقائي", lastCheck: "آخر تحديث" },
@@ -214,190 +137,126 @@ const SmartDashboard = () => {
     },
   };
 
-  // ==================== AUTH FUNCTIONS ====================
-  const handleLogin = async (email, password) => {
-    setAuthLoading(true);
-    setAuthError("");
-    try {
-      const data = await apiRequest("/auth/Login", "POST", { email, password });
-      if (data.token) {
-        localStorage.setItem("token", data.token);
-        setToken(data.token);
-        setIsAuthenticated(true);
-        setUser(data.user || { fullName: email.split("@")[0] });
-        await loadDashboardData(data.token);
-      } else throw new Error("No token received");
-    } catch (err) {
-      setAuthError(err.message);
-    } finally {
-      setAuthLoading(false);
+  // ==================== MOCK HANDLERS ====================
+  const handlePayMonthly = () => {
+    setPaymentProcessing(true);
+    addNotification("payment", translations.statusMessages[lang].paymentProcessing, "medium");
+    setTimeout(() => {
+      setPaymentProcessing(false);
+      addNotification("payment", translations.statusMessages[lang].paymentSuccess, "low");
+      setPayments(prev => ({
+        ...prev,
+        lastPayment: { amount: subscription.price, date: new Date().toISOString() },
+        nextPayment: { amount: subscription.price, date: new Date(Date.now() + 30*86400000).toISOString() }
+      }));
+    }, 1500);
+  };
+
+  const handleUpgradePlan = (packageId) => {
+    setUpgradingPlan(true);
+    setTimeout(() => {
+      const selected = activePackages.find(p => p.id === packageId);
+      setSubscription({
+        ...subscription,
+        plan: selected.name,
+        name: selected.name,
+        price: selected.price,
+        daysRemaining: 30,
+        isActive: true,
+      });
+      addNotification("subscription", "✨ تم ترقية الباقة بنجاح!", "low");
+      setShowUpgradeModal(false);
+      setUpgradingPlan(false);
+    }, 1000);
+  };
+
+  const handleCancelSubscription = () => {
+    if (window.confirm(lang === "ar" ? "هل أنت متأكد من إلغاء الاشتراك؟" : "Are you sure you want to cancel your subscription?")) {
+      setSubscription({ ...subscription, isActive: false, daysRemaining: 0 });
+      addNotification("subscription", translations.statusMessages[lang].subscriptionCancelled, "low");
     }
   };
 
-  const handleRegister = async (fullName, email, password) => {
-    setAuthLoading(true);
-    setAuthError("");
-    try {
-      await apiRequest("/auth/register", "POST", { fullName, email, password });
-      await handleLogin(email, password);
-    } catch (err) {
-      setAuthError(err.message);
-    } finally {
-      setAuthLoading(false);
+  const handleAddProject = () => {
+    if (!newProjectName.trim()) return;
+    const newId = Math.max(...projects.map(p => p.id), 0) + 1;
+    const newProject = {
+      id: newId,
+      name: newProjectName,
+      description: newProjectDesc,
+      status: "InProgress",
+      progress: 0,
+      dueDate: new Date().toISOString().split('T')[0],
+      lastUpdate: new Date().toISOString(),
+    };
+    setProjects([...projects, newProject]);
+    addNotification("project", translations.statusMessages[lang].projectAdded, "low");
+    setShowAddProjectModal(false);
+    setNewProjectName("");
+    setNewProjectDesc("");
+  };
+
+  const handleUpdateProject = () => {
+    if (!editingProject) return;
+    setProjects(projects.map(p => p.id === editingProject.id ? editingProject : p));
+    addNotification("project", translations.statusMessages[lang].projectUpdated, "low");
+    setEditingProject(null);
+  };
+
+  const handleDeleteProject = (projectId) => {
+    if (window.confirm(lang === "ar" ? "حذف المشروع؟" : "Delete project?")) {
+      setProjects(projects.filter(p => p.id !== projectId));
+      addNotification("project", translations.statusMessages[lang].projectDeleted, "low");
     }
   };
 
-  const loadDashboardData = async (authToken) => {
+  const handleContactSend = () => {
+    addNotification("system", translations.contactModal[lang].sendSuccess, "low");
+    setShowContactModal(false);
+    setContactForm({ fullName: "", email: "", phone: "", subject: "", message: "" });
+  };
+
+  const handleRefreshPaymentHistory = () => {
+    addNotification("system", lang === "ar" ? "تم تحديث المدفوعات" : "Payments refreshed", "low");
+  };
+
+  const runAllChecks = () => {
     setLoading(true);
-    try {
-      const subData = await apiRequest("/Subscriptions/GetById/1", "GET", null, authToken);
-      setSubscription(subData);
-      const projectsData = await apiRequest("/Projects/my", "GET", null, authToken);
-      setProjects(projectsData);
-      const paymentsData = await apiRequest("/Payments/my", "GET", null, authToken);
-      setPayments(paymentsData);
-      const packagesData = await apiRequest("/Packages/active", "GET", null, authToken);
-      setActivePackages(packagesData);
-      generateNotifications(subData, projectsData, paymentsData);
-    } catch (err) {
-      console.error("Failed to load dashboard data", err);
-      addNotification("system", err.message, "high");
-    } finally {
-      setLoading(false);
+    setTimeout(() => {
+      const now = new Date();
+      const overdueProjects = projects.filter(p => p.status !== "Completed" && new Date(p.dueDate) < now);
+      overdueProjects.forEach(p => {
+        const days = Math.floor((now - new Date(p.dueDate)) / 86400000);
+        addNotification("project", translations.statusMessages[lang].projectOverdue(p.name, days), "critical");
+      });
+      if (subscription.daysRemaining <= 7 && subscription.daysRemaining > 0) {
+        addNotification("subscription", translations.statusMessages[lang].subscriptionExpiring(subscription.daysRemaining), "high");
+      } else if (subscription.daysRemaining <= 0) {
+        addNotification("subscription", translations.statusMessages[lang].subscriptionExpired, "critical");
+      }
       setLastChecked(new Date());
-    }
-  };
-
-  const generateNotifications = (sub, projs, pays) => {
-    const newNotifs = [];
-    if (sub && sub.daysRemaining <= 7 && sub.daysRemaining > 0)
-      newNotifs.push({ id: Date.now(), type: "subscription", message: translations.statusMessages[lang].subscriptionExpiring(sub.daysRemaining), time: new Date().toISOString(), read: false, priority: "high" });
-    if (sub && sub.daysRemaining <= 0)
-      newNotifs.push({ id: Date.now() + 1, type: "subscription", message: translations.statusMessages[lang].subscriptionExpired, time: new Date().toISOString(), read: false, priority: "critical" });
-    projs.forEach((p) => {
-      if (p.status !== "Completed" && new Date(p.dueDate) < new Date())
-        newNotifs.push({ id: Date.now() + p.id, type: "project", message: translations.statusMessages[lang].projectOverdue(p.name, 1), time: new Date().toISOString(), read: false, priority: "critical" });
-    });
-    setNotifications((prev) => [...newNotifs, ...prev]);
+      setLoading(false);
+    }, 800);
   };
 
   const addNotification = (type, message, priority) => {
-    setNotifications((prev) => [{ id: Date.now(), type, message, time: new Date().toISOString(), read: false, priority }, ...prev]);
+    const newNotif = {
+      id: Date.now(),
+      type,
+      message,
+      time: new Date().toISOString(),
+      read: false,
+      priority,
+    };
+    setNotifications(prev => [newNotif, ...prev]);
   };
 
-  // ==================== API INTEGRATION HANDLERS ====================
-  const handlePayMonthly = async () => {
-    setPaymentProcessing(true);
-    addNotification("payment", translations.statusMessages[lang].paymentProcessing, "medium");
-    try {
-      await apiRequest("/Subscriptions/1/pay-monthly", "POST", { paymentMethod: "Visa", transactionReference: `TRX-${Date.now()}`, notes: "Monthly subscription payment" }, token);
-      addNotification("payment", translations.statusMessages[lang].paymentSuccess, "low");
-      await loadDashboardData(token);
-    } catch (err) {
-      addNotification("payment", err.message, "critical");
-    } finally {
-      setPaymentProcessing(false);
-    }
-  };
-
-  const handleUpgradePlan = async (packageId) => {
-    setUpgradingPlan(true);
-    try {
-      await apiRequest("/Subscriptions/subscribe", "POST", { packageId }, token);
-      addNotification("subscription", "✨ Plan upgraded successfully!", "low");
-      setShowUpgradeModal(false);
-      await loadDashboardData(token);
-    } catch (err) {
-      addNotification("subscription", err.message, "critical");
-    } finally {
-      setUpgradingPlan(false);
-    }
-  };
-
-  const handleCancelSubscription = async () => {
-    if (window.confirm(lang === "ar" ? "هل أنت متأكد من إلغاء الاشتراك؟" : "Are you sure you want to cancel your subscription?")) {
-      try {
-        await apiRequest("/Subscriptions/cancel/1", "POST", null, token);
-        addNotification("subscription", translations.statusMessages[lang].subscriptionCancelled, "low");
-        await loadDashboardData(token);
-      } catch (err) {
-        addNotification("subscription", err.message, "critical");
-      }
-    }
-  };
-
-  const handleAddProject = async () => {
-    if (!newProjectName.trim()) return;
-    try {
-      await apiRequest("/Projects/Create", "POST", { name: newProjectName, description: newProjectDesc }, token);
-      addNotification("project", translations.statusMessages[lang].projectAdded, "low");
-      setShowAddProjectModal(false);
-      setNewProjectName("");
-      setNewProjectDesc("");
-      await loadDashboardData(token);
-    } catch (err) {
-      addNotification("project", err.message, "critical");
-    }
-  };
-
-  const handleUpdateProject = async () => {
-    if (!editingProject) return;
-    try {
-      await apiRequest(`/Projects/Update/${editingProject.id}`, "PUT", { name: editingProject.name, description: editingProject.description, status: editingProject.status }, token);
-      addNotification("project", translations.statusMessages[lang].projectUpdated, "low");
-      setEditingProject(null);
-      await loadDashboardData(token);
-    } catch (err) {
-      addNotification("project", err.message, "critical");
-    }
-  };
-
-  const handleDeleteProject = async (projectId) => {
-    if (window.confirm(lang === "ar" ? "حذف المشروع؟" : "Delete project?")) {
-      try {
-        await apiRequest(`/Projects/Delete/${projectId}`, "DELETE", null, token);
-        addNotification("project", translations.statusMessages[lang].projectDeleted, "low");
-        await loadDashboardData(token);
-      } catch (err) {
-        addNotification("project", err.message, "critical");
-      }
-    }
-  };
-
-  const handleContactSend = async () => {
-    try {
-      await apiRequest("/Contact/send", "POST", contactForm, token);
-      addNotification("system", translations.contactModal[lang].sendSuccess, "low");
-      setShowContactModal(false);
-      setContactForm({ fullName: "", email: "", phone: "", subject: "", message: "" });
-    } catch (err) {
-      addNotification("system", err.message, "critical");
-    }
-  };
-
-  const handleRefreshPaymentHistory = async () => {
-    await loadDashboardData(token);
-  };
-
-  const runAllChecks = async () => {
-    await loadDashboardData(token);
-  };
-
-  // Auto-check every 30 seconds
   useEffect(() => {
-    if (autoCheckEnabled && token) {
+    if (autoCheckEnabled) {
       const interval = setInterval(runAllChecks, 30000);
       return () => clearInterval(interval);
     }
-  }, [autoCheckEnabled, token]);
-
-  // Initial load if token exists
-  useEffect(() => {
-    if (token) {
-      setIsAuthenticated(true);
-      loadDashboardData(token);
-    }
-  }, [token]);
+  }, [autoCheckEnabled]);
 
   // ==================== HELPER FUNCTIONS ====================
   const getProjectStatusInfo = (status) => {
@@ -435,115 +294,90 @@ const SmartDashboard = () => {
   const unreadCount = notifications.filter((n) => !n.read).length;
   const projectsNeedingAttention = projects.filter((p) => p.status !== "Completed" && new Date(p.dueDate) < new Date()).length;
 
-  // ==================== RENDER AUTH OR DASHBOARD ====================
-  if (!isAuthenticated) {
-    return (
-      <AuthSection
-        onLogin={handleLogin}
-        onRegister={handleRegister}
-        loading={authLoading}
-        error={authError}
-        lang={lang}
-      />
-    );
-  }
-
-  // ==================== DASHBOARD RENDER ====================
+  // ==================== RENDER ====================
   return (
-    <div className="dashboard-container" style={styles.container} dir={lang === "ar" ? "rtl" : "ltr"}>
+    <div className={`dashboard-container ${lang === "ar" ? "rtl" : "ltr"}`}>
+      {/* Mobile Menu Toggle */}
+      <button className="mobile-menu-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+        <FaBars />
+      </button>
+
       {/* Language Switcher */}
-      <button
-        onClick={() => setLang(lang === "ar" ? "en" : "ar")}
-        style={{
-          position: "fixed",
-          top: 65,
-          right: 50,
-          zIndex: 1000,
-          background: "#0E74AB",
-          color: "white",
-          border: "none",
-          borderRadius: 40,
-          padding: "8px 16px",
-          fontWeight: "bold",
-          cursor: "pointer",
-        }}
-      >
+      <button className="lang-switcher" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>
         {lang === "ar" ? "English" : "العربية"}
       </button>
 
       {/* Sidebar */}
-      <aside style={styles.sidebar}>
-        <div style={styles.logoContainer}>
+      <aside className={`sidebar ${mobileMenuOpen ? "mobile-open" : ""}`}>
+        <div className="logo-container">
           <FaShieldAlt size={28} />
-          <h2 style={styles.logo}>{translations.sidebar[lang].logo}</h2>
+          <h2 className="logo">{translations.sidebar[lang].logo}</h2>
         </div>
-        <ul style={styles.menu}>
-          <li style={styles.menuItemActive}>
-            <FaChartLine /> {translations.sidebar[lang].menuDashboard}
+        <ul className="menu">
+          <li className="menu-item active">
+            <FaChartLine /> <span>{translations.sidebar[lang].menuDashboard}</span>
           </li>
-          <li style={styles.menuItem}>
-            <FaCreditCard /> {translations.sidebar[lang].menuSubscription}
+          <li className="menu-item">
+            <FaCreditCard /> <span>{translations.sidebar[lang].menuSubscription}</span>
           </li>
-          <li style={styles.menuItem}>
-            <FaWallet /> {translations.sidebar[lang].menuPayments}
+          <li className="menu-item">
+            <FaWallet /> <span>{translations.sidebar[lang].menuPayments}</span>
           </li>
-          <li style={styles.menuItem}>
-            <FaBell /> {translations.sidebar[lang].menuNotifications}
-            {unreadCount > 0 && <span style={styles.badge}>{unreadCount}</span>}
+          <li className="menu-item">
+            <FaBell /> <span>{translations.sidebar[lang].menuNotifications}</span>
+            {unreadCount > 0 && <span className="badge">{unreadCount}</span>}
           </li>
-          <li style={styles.menuItem}>
-            <FaTasks /> {translations.sidebar[lang].menuPortfolio}
+          <li className="menu-item">
+            <FaTasks /> <span>{translations.sidebar[lang].menuPortfolio}</span>
           </li>
         </ul>
-        <div style={styles.autoCheckContainer}>
-          <div>
-            <FaSyncAlt /> <span>{translations.sidebar[lang].autoCheckLabel}</span>
-          </div>
-          <label style={styles.switch}>
+        <div className="auto-check-container">
+          <div><FaSyncAlt /> <span>{translations.sidebar[lang].autoCheckLabel}</span></div>
+          <label className="switch">
             <input type="checkbox" checked={autoCheckEnabled} onChange={() => setAutoCheckEnabled(!autoCheckEnabled)} />
             <span className="slider"></span>
           </label>
         </div>
-        <div style={styles.lastChecked}>
+        <div className="last-checked">
           <FaClock /> {translations.sidebar[lang].lastCheck}: {formatTimeAgo(lastChecked)}
         </div>
       </aside>
 
       {/* Main Content */}
-      <main style={styles.main}>
-        <div style={styles.navbar}>
+      <main className="main-content">
+        <div className="navbar">
           <div>
-            <h3>{translations.navbar[lang].welcome.replace("{name}", user?.fullName || "")}</h3>
+            <h3>{translations.navbar[lang].welcome.replace("{name}", user.fullName)}</h3>
             <p>{translations.navbar[lang].subText}</p>
           </div>
-          <div style={styles.navActions}>
-            <button style={styles.iconBtn} onClick={runAllChecks} disabled={loading}>
+          <div className="nav-actions">
+            <button className="icon-btn" onClick={runAllChecks} disabled={loading}>
               <FaSyncAlt className={loading ? "spin" : ""} />
             </button>
-            <button style={styles.iconBtn} onClick={() => setShowContactModal(true)}>
+            <button className="icon-btn" onClick={() => setShowContactModal(true)}>
               <FaEnvelope />
             </button>
-            <div style={styles.avatar}>{user?.fullName?.charAt(0) || "A"}</div>
+            <div className="avatar">{user.fullName?.charAt(0) || "A"}</div>
           </div>
         </div>
 
         {/* Summary Cards */}
-        <div style={styles.cards}>
-          <div style={{ ...styles.card, background: "linear-gradient(135deg, #0E74AB 0%, #0A5A85 100%)" }}>
-            <div style={styles.cardHeader}>
+        <div className="cards-grid">
+          <div className="card subscription-card">
+            <div className="card-header">
               <FaCreditCard size={28} />
               <h4>{translations.cards[lang].subscription}</h4>
             </div>
             {subscription ? (
               <div>
-                <p style={styles.planName}>{subscription.plan || subscription.name}</p>
-                <div style={styles.statusIndicator}>
-                  <div style={{ ...styles.statusDot, background: subscription.isActive ? "#4CAF50" : "#F44336" }} />
+                <p className="plan-name">{subscription.plan || subscription.name}</p>
+                <div className="status-indicator">
+                  <div className={`status-dot ${subscription.isActive ? "active" : "inactive"}`} />
                   <span>{subscription.isActive ? "Active" : "Expired"}</span>
                 </div>
                 <p>💰 {subscription.price}</p>
                 <p>⏰ {subscription.daysRemaining} {translations.cards[lang].daysLeft}</p>
-                <button onClick={handleCancelSubscription} style={styles.cancelBtn}>
+                <button onClick={handleCancelSubscription} className="cancel-btn">
                   {translations.buttons[lang].cancelSubscription}
                 </button>
               </div>
@@ -552,70 +386,64 @@ const SmartDashboard = () => {
             )}
           </div>
 
-          <div style={{ ...styles.card, background: "linear-gradient(135deg, #4A90E2 0%, #357ABD 100%)" }}>
-            <div style={styles.cardHeader}>
+          <div className="card projects-card">
+            <div className="card-header">
               <FaTasks size={28} />
               <h4>{translations.cards[lang].projects}</h4>
             </div>
-            <div style={styles.projectStats}>
+            <div className="project-stats">
               <div>
-                <span style={styles.statNumber}>{projects.filter((p) => p.status === "InProgress").length}</span>
+                <span className="stat-number">{projects.filter((p) => p.status === "InProgress").length}</span>
                 <span>{translations.cards[lang].inProgress}</span>
               </div>
               <div>
-                <span style={styles.statNumber}>{projects.filter((p) => p.status === "PendingReview").length}</span>
+                <span className="stat-number">{projects.filter((p) => p.status === "PendingReview").length}</span>
                 <span>{translations.cards[lang].pending}</span>
               </div>
               <div>
-                <span style={styles.statNumber}>{projects.filter((p) => p.status === "Completed").length}</span>
+                <span className="stat-number">{projects.filter((p) => p.status === "Completed").length}</span>
                 <span>{translations.cards[lang].completed}</span>
               </div>
             </div>
             {projectsNeedingAttention > 0 && (
-              <div style={styles.attentionAlert}>
+              <div className="attention-alert">
                 <FaExclamationTriangle />
-                <span>
-                  {projectsNeedingAttention} {translations.cards[lang].projectNeedsAttention}
-                </span>
+                <span>{projectsNeedingAttention} {translations.cards[lang].projectNeedsAttention}</span>
               </div>
             )}
-            <button onClick={() => setShowAddProjectModal(true)} style={styles.textBtn}>
+            <button onClick={() => setShowAddProjectModal(true)} className="text-btn">
               <FaPlus /> {translations.projectTable[lang].addProject}
             </button>
           </div>
 
-          <div style={{ ...styles.card, background: "linear-gradient(135deg, #2ECC71 0%, #27AE60 100%)" }}>
-            <div style={styles.cardHeader}>
+          <div className="card payment-card">
+            <div className="card-header">
               <FaWallet size={28} />
               <h4>{translations.cards[lang].paymentHealth}</h4>
             </div>
-            <div style={styles.paymentMeta}>
+            <div className="payment-meta">
               <div>
                 <p>{translations.cards[lang].lastPayment}</p>
-                <p>{payments.lastPayment?.amount || "-"}</p>
-                <p>{formatDate(payments.lastPayment?.date)}</p>
+                <p className="amount">{payments.lastPayment?.amount || "-"}</p>
+                <p className="date">{formatDate(payments.lastPayment?.date)}</p>
               </div>
               <div>
                 <p>{translations.cards[lang].nextPayment}</p>
-                <p>{payments.nextPayment?.amount || "-"}</p>
-                <p>{formatDate(payments.nextPayment?.date)}</p>
+                <p className="amount">{payments.nextPayment?.amount || "-"}</p>
+                <p className="date">{formatDate(payments.nextPayment?.date)}</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Projects Table */}
-        <div style={styles.tableContainer}>
-          <div style={styles.sectionHeader}>
-            <h4>
-              <FaTasks /> {translations.projectTable[lang].title}
-            </h4>
-            <button style={styles.textBtn} onClick={() => loadDashboardData(token)}>
-              <MdRefresh /> {translations.projectTable[lang].checkStatus}
-            </button>
+        <div className="table-container">
+          <div className="section-header">
+            <h4><FaTasks /> {translations.projectTable[lang].title}</h4>
+            <button className="text-btn" onClick={runAllChecks}><MdRefresh /> {translations.projectTable[lang].checkStatus}</button>
           </div>
           <div className="table-responsive">
-            <table style={styles.table}>
+            <table className="data-table">
               <thead>
                 <tr>
                   <th>{translations.projectTable[lang].projectName}</th>
@@ -631,27 +459,23 @@ const SmartDashboard = () => {
                   const status = getProjectStatusInfo(p.status);
                   return (
                     <tr key={p.id}>
-                      <td>{p.name}</td>
-                      <td>
-                        <span style={{ ...styles.statusBadgeSmall, background: status.bg, color: status.color }}>
+                      <td data-label={translations.projectTable[lang].projectName}>{p.name}</td>
+                      <td data-label={translations.projectTable[lang].status}>
+                        <span className="status-badge" style={{ background: status.bg, color: status.color }}>
                           {status.icon} {status.label}
                         </span>
                       </td>
-                      <td>
-                        <div style={styles.smallProgress}>
-                          <div style={{ ...styles.smallProgressBar, width: `${p.progress || 0}%`, background: status.color }} />
-                          <span>{p.progress || 0}%</span>
+                      <td data-label={translations.projectTable[lang].progress}>
+                        <div className="progress-wrapper">
+                          <div className="progress-bar" style={{ width: `${p.progress || 0}%`, background: status.color }} />
+                          <span className="progress-text">{p.progress || 0}%</span>
                         </div>
                       </td>
-                      <td>{formatDate(p.dueDate)}</td>
-                      <td>{formatTimeAgo(p.lastUpdate)}</td>
-                      <td>
-                        <button style={styles.actionBtnSmall} onClick={() => setEditingProject(p)}>
-                          <FaEdit /> {translations.projectTable[lang].edit}
-                        </button>
-                        <button style={{ ...styles.actionBtnSmall, background: "#F44336", marginLeft: 8 }} onClick={() => handleDeleteProject(p.id)}>
-                          <FaTrash /> {translations.projectTable[lang].delete}
-                        </button>
+                      <td data-label={translations.projectTable[lang].dueDate}>{formatDate(p.dueDate)}</td>
+                      <td data-label={translations.projectTable[lang].lastUpdate}>{formatTimeAgo(p.lastUpdate)}</td>
+                      <td data-label={translations.projectTable[lang].actions}>
+                        <button className="action-btn edit" onClick={() => setEditingProject(p)}><FaEdit /> {translations.projectTable[lang].edit}</button>
+                        <button className="action-btn delete" onClick={() => handleDeleteProject(p.id)}><FaTrash /> {translations.projectTable[lang].delete}</button>
                       </td>
                     </tr>
                   );
@@ -662,17 +486,13 @@ const SmartDashboard = () => {
         </div>
 
         {/* Payment History */}
-        <div style={styles.tableContainer}>
-          <div style={styles.sectionHeader}>
-            <h4>
-              <FaFileInvoice /> {translations.paymentTable[lang].title}
-            </h4>
-            <button style={styles.textBtn} onClick={handleRefreshPaymentHistory}>
-              <MdRefresh /> {translations.paymentTable[lang].refresh}
-            </button>
+        <div className="table-container">
+          <div className="section-header">
+            <h4><FaFileInvoice /> {translations.paymentTable[lang].title}</h4>
+            <button className="text-btn" onClick={handleRefreshPaymentHistory}><MdRefresh /> {translations.paymentTable[lang].refresh}</button>
           </div>
           <div className="table-responsive">
-            <table style={styles.table}>
+            <table className="data-table">
               <thead>
                 <tr>
                   <th>{translations.paymentTable[lang].invoice}</th>
@@ -686,20 +506,16 @@ const SmartDashboard = () => {
               <tbody>
                 {payments.history?.map((pay) => (
                   <tr key={pay.id}>
-                    <td>{pay.invoice}</td>
-                    <td>{formatDate(pay.date)}</td>
-                    <td>{pay.amount}</td>
-                    <td>{pay.method}</td>
-                    <td>{pay.status}</td>
-                    <td>
+                    <td data-label={translations.paymentTable[lang].invoice}>{pay.invoice}</td>
+                    <td data-label={translations.paymentTable[lang].date}>{formatDate(pay.date)}</td>
+                    <td data-label={translations.paymentTable[lang].amount}>{pay.amount}</td>
+                    <td data-label={translations.paymentTable[lang].method}>{pay.method}</td>
+                    <td data-label={translations.paymentTable[lang].status}>{pay.status}</td>
+                    <td data-label={translations.paymentTable[lang].action}>
                       {pay.status === "paid" ? (
-                        <button style={styles.downloadBtn} onClick={() => alert("Download PDF")}>
-                          <FaDownload /> {translations.paymentTable[lang].download}
-                        </button>
+                        <button className="download-btn" onClick={() => alert("تحميل PDF (تجريبي)")}><FaDownload /> {translations.paymentTable[lang].download}</button>
                       ) : pay.status === "failed" ? (
-                        <button style={styles.retryBtn} onClick={handlePayMonthly}>
-                          <MdRefresh /> {translations.paymentTable[lang].retry}
-                        </button>
+                        <button className="retry-btn" onClick={handlePayMonthly}><MdRefresh /> {translations.paymentTable[lang].retry}</button>
                       ) : (
                         <span>{translations.paymentTable[lang].processing}</span>
                       )}
@@ -712,32 +528,30 @@ const SmartDashboard = () => {
         </div>
 
         {/* Action Buttons */}
-        <div style={styles.actions}>
-          <button style={styles.primaryBtn} onClick={handlePayMonthly} disabled={paymentProcessing}>
+        <div className="actions-bar">
+          <button className="btn-primary" onClick={handlePayMonthly} disabled={paymentProcessing}>
             {paymentProcessing ? <FaSpinner className="spin" /> : <MdPayment />}
             {paymentProcessing ? "Processing..." : translations.buttons[lang].payNow}
           </button>
-          <button style={styles.secondaryBtn} onClick={() => setShowUpgradeModal(true)}>
+          <button className="btn-secondary" onClick={() => setShowUpgradeModal(true)}>
             <FaCrown /> {translations.buttons[lang].upgradePlan}
           </button>
-          <button style={styles.outlineBtn} onClick={() => setShowContactModal(true)}>
+          <button className="btn-outline" onClick={() => setShowContactModal(true)}>
             <FaEnvelope /> {translations.buttons[lang].contactSupport}
           </button>
         </div>
 
         {/* Notifications */}
-        <div style={styles.notifications}>
-          <div style={styles.sectionHeader}>
-            <h4>
-              <FaBell /> {translations.notifications[lang].title}
-            </h4>
-            <button style={styles.textBtn} onClick={() => setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))}>
+        <div className="notifications-panel">
+          <div className="section-header">
+            <h4><FaBell /> {translations.notifications[lang].title}</h4>
+            <button className="text-btn" onClick={() => setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))}>
               {translations.buttons[lang].markAllRead}
             </button>
           </div>
-          <div style={styles.notificationsList}>
+          <div className="notifications-list">
             {notifications.length === 0 ? (
-              <div style={styles.emptyNotifications}>
+              <div className="empty-notifications">
                 <FaBell size={40} style={{ opacity: 0.3 }} />
                 <p>{translations.notifications[lang].noNotifications}</p>
               </div>
@@ -745,19 +559,15 @@ const SmartDashboard = () => {
               notifications.map((n) => (
                 <div
                   key={n.id}
-                  style={{
-                    ...styles.notificationItem,
-                    opacity: n.read ? 0.7 : 1,
-                    borderLeft: `4px solid ${n.priority === "critical" ? "#F44336" : n.priority === "high" ? "#FF9800" : "#0E74AB"}`,
-                  }}
+                  className={`notification-item ${n.read ? "read" : ""} priority-${n.priority}`}
                   onClick={() => setNotifications((prev) => prev.map((not) => (not.id === n.id ? { ...not, read: true } : not)))}
                 >
-                  <div style={styles.notifIcon}>{n.type === "project" ? <FaTasks /> : n.type === "payment" ? <MdPayment /> : <FaBell />}</div>
-                  <div style={styles.notifContent}>
+                  <div className="notif-icon">{n.type === "project" ? <FaTasks /> : n.type === "payment" ? <MdPayment /> : <FaBell />}</div>
+                  <div className="notif-content">
                     <p>{n.message}</p>
                     <span>{formatTimeAgo(n.time)}</span>
                   </div>
-                  {!n.read && <div style={styles.unreadDot} />}
+                  {!n.read && <div className="unread-dot" />}
                 </div>
               ))
             )}
@@ -769,15 +579,11 @@ const SmartDashboard = () => {
       {showUpgradeModal && (
         <Modal onClose={() => setShowUpgradeModal(false)} title={translations.upgradeModal[lang].title}>
           {activePackages.map((pkg) => (
-            <div key={pkg.id} style={{ marginBottom: 16, borderBottom: "1px solid #eee", paddingBottom: 12 }}>
+            <div key={pkg.id} className="modal-package">
               <h4>{pkg.name}</h4>
-              <p>
-                {translations.upgradeModal[lang].price}: {pkg.price}
-              </p>
-              <p>
-                {translations.upgradeModal[lang].maxProjects}: {pkg.maxProjects}
-              </p>
-              <button onClick={() => handleUpgradePlan(pkg.id)} disabled={upgradingPlan} style={styles.primaryBtn}>
+              <p>{translations.upgradeModal[lang].price}: {pkg.price}</p>
+              <p>{translations.upgradeModal[lang].maxProjects}: {pkg.maxProjects}</p>
+              <button onClick={() => handleUpgradePlan(pkg.id)} disabled={upgradingPlan} className="btn-primary">
                 {upgradingPlan ? <FaSpinner className="spin" /> : translations.upgradeModal[lang].subscribe}
               </button>
             </div>
@@ -787,188 +593,820 @@ const SmartDashboard = () => {
 
       {showContactModal && (
         <Modal onClose={() => setShowContactModal(false)} title={translations.contactModal[lang].title}>
-          <input
-            type="text"
-            placeholder={translations.contactModal[lang].fullName}
-            value={contactForm.fullName}
-            onChange={(e) => setContactForm({ ...contactForm, fullName: e.target.value })}
-            style={modalStyles.input}
-          />
-          <input
-            type="email"
-            placeholder={translations.contactModal[lang].email}
-            value={contactForm.email}
-            onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-            style={modalStyles.input}
-          />
-          <input
-            type="tel"
-            placeholder={translations.contactModal[lang].phone}
-            value={contactForm.phone}
-            onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
-            style={modalStyles.input}
-          />
-          <input
-            type="text"
-            placeholder={translations.contactModal[lang].subject}
-            value={contactForm.subject}
-            onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })}
-            style={modalStyles.input}
-          />
-          <textarea
-            placeholder={translations.contactModal[lang].message}
-            value={contactForm.message}
-            onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-            style={modalStyles.textarea}
-          />
-          <button onClick={handleContactSend} style={styles.primaryBtn}>
-            {translations.buttons[lang].send}
-          </button>
+          <input type="text" placeholder={translations.contactModal[lang].fullName} value={contactForm.fullName} onChange={(e) => setContactForm({ ...contactForm, fullName: e.target.value })} className="modal-input" />
+          <input type="email" placeholder={translations.contactModal[lang].email} value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} className="modal-input" />
+          <input type="tel" placeholder={translations.contactModal[lang].phone} value={contactForm.phone} onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })} className="modal-input" />
+          <input type="text" placeholder={translations.contactModal[lang].subject} value={contactForm.subject} onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })} className="modal-input" />
+          <textarea placeholder={translations.contactModal[lang].message} value={contactForm.message} onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} className="modal-textarea" />
+          <button onClick={handleContactSend} className="btn-primary">{translations.buttons[lang].send}</button>
         </Modal>
       )}
 
       {showAddProjectModal && (
         <Modal onClose={() => setShowAddProjectModal(false)} title={translations.projectTable[lang].addProject}>
-          <input
-            type="text"
-            placeholder="Project Name"
-            value={newProjectName}
-            onChange={(e) => setNewProjectName(e.target.value)}
-            style={modalStyles.input}
-          />
-          <textarea
-            placeholder="Description"
-            value={newProjectDesc}
-            onChange={(e) => setNewProjectDesc(e.target.value)}
-            style={modalStyles.textarea}
-          />
-          <button onClick={handleAddProject} style={styles.primaryBtn}>
-            {translations.buttons[lang].add}
-          </button>
+          <input type="text" placeholder="Project Name" value={newProjectName} onChange={(e) => setNewProjectName(e.target.value)} className="modal-input" />
+          <textarea placeholder="Description" value={newProjectDesc} onChange={(e) => setNewProjectDesc(e.target.value)} className="modal-textarea" />
+          <button onClick={handleAddProject} className="btn-primary">{translations.buttons[lang].add}</button>
         </Modal>
       )}
 
       {editingProject && (
         <Modal onClose={() => setEditingProject(null)} title={translations.projectTable[lang].edit}>
-          <input
-            type="text"
-            value={editingProject.name}
-            onChange={(e) => setEditingProject({ ...editingProject, name: e.target.value })}
-            style={modalStyles.input}
-          />
-          <textarea
-            value={editingProject.description}
-            onChange={(e) => setEditingProject({ ...editingProject, description: e.target.value })}
-            style={modalStyles.textarea}
-          />
-          <select
-            value={editingProject.status}
-            onChange={(e) => setEditingProject({ ...editingProject, status: e.target.value })}
-            style={modalStyles.input}
-          >
+          <input type="text" value={editingProject.name} onChange={(e) => setEditingProject({ ...editingProject, name: e.target.value })} className="modal-input" />
+          <textarea value={editingProject.description} onChange={(e) => setEditingProject({ ...editingProject, description: e.target.value })} className="modal-textarea" />
+          <select value={editingProject.status} onChange={(e) => setEditingProject({ ...editingProject, status: e.target.value })} className="modal-input">
             <option value="InProgress">In Progress</option>
             <option value="PendingReview">Pending Review</option>
             <option value="Completed">Completed</option>
           </select>
-          <button onClick={handleUpdateProject} style={styles.primaryBtn}>
-            {translations.buttons[lang].update}
-          </button>
+          <button onClick={handleUpdateProject} className="btn-primary">{translations.buttons[lang].update}</button>
         </Modal>
       )}
 
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-            @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-            .spin { animation: spin 1s linear infinite; }
-            button { cursor: pointer; transition: all 0.2s ease; }
-            .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; border-radius: 24px; transition: .4s; }
-            .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: .4s; }
-            input:checked + .slider { background-color: #4CAF50; }
-            input:checked + .slider:before { transform: translateX(20px); }
-            input { width: 0; height: 0; visibility: hidden; position: absolute; }
-            @media (max-width: 992px) {
-              .dashboard-container { flex-direction: column; }
-              .dashboard-sidebar { width: 100% !important; }
-            }
-            @media (max-width: 768px) {
-              .table-responsive { overflow-x: auto; }
-              .actions-container { flex-direction: column; }
-            }
-          `,
-        }}
-      />
+      <style>{`
+        /* Base Styles & Reset */
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        body {
+          font-family: 'Inter', 'Segoe UI', sans-serif;
+          background: #F8FAFE;
+        }
+
+        .dashboard-container {
+          display: flex;
+          min-height: 100vh;
+          position: relative;
+        }
+
+        .rtl {
+          direction: rtl;
+        }
+
+        .ltr {
+          direction: ltr;
+        }
+
+        /* Animations */
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .spin {
+          animation: spin 1s linear infinite;
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+          position: fixed;
+          top: 15px;
+          left: 15px;
+          z-index: 1100;
+          background: #0E74AB;
+          color: white;
+          border: none;
+          border-radius: 8px;
+          padding: 10px;
+          font-size: 20px;
+          cursor: pointer;
+          display: none;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Language Switcher */
+        .lang-switcher {
+          position: fixed;
+          top: 15px;
+          right: 15px;
+          z-index: 1100;
+          background: #0E74AB;
+          color: white;
+          border: none;
+          border-radius: 40px;
+          padding: 8px 16px;
+          font-weight: bold;
+          cursor: pointer;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Sidebar */
+        .sidebar {
+          width: 280px;
+          background: linear-gradient(180deg, #0A2E4D 0%, #0E74AB 100%);
+          color: #fff;
+          padding: 30px 20px;
+          position: sticky;
+          top: 0;
+          height: 100vh;
+          overflow-y: auto;
+          transition: transform 0.3s ease;
+          z-index: 1000;
+        }
+
+        .logo-container {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 50px;
+        }
+
+        .logo {
+          font-size: 24px;
+          font-weight: bold;
+        }
+
+        .menu {
+          list-style: none;
+          margin: 0 0 40px 0;
+          padding: 0;
+        }
+
+        .menu-item {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 12px 16px;
+          border-radius: 12px;
+          margin-bottom: 8px;
+          cursor: pointer;
+          color: rgba(255,255,255,0.8);
+          position: relative;
+          transition: all 0.2s;
+        }
+
+        .menu-item.active {
+          background: rgba(255,255,255,0.15);
+          color: #fff;
+          font-weight: 600;
+        }
+
+        .menu-item:hover {
+          background: rgba(255,255,255,0.1);
+        }
+
+        .badge {
+          position: absolute;
+          right: 16px;
+          background: #F44336;
+          color: #fff;
+          border-radius: 10px;
+          padding: 2px 8px;
+          font-size: 11px;
+          font-weight: bold;
+        }
+
+        .auto-check-container {
+          margin-top: 20px;
+          padding: 16px;
+          background: rgba(255,255,255,0.1);
+          border-radius: 12px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .switch {
+          position: relative;
+          display: inline-block;
+          width: 44px;
+          height: 24px;
+        }
+
+        .switch input {
+          opacity: 0;
+          width: 0;
+          height: 0;
+        }
+
+        .slider {
+          position: absolute;
+          cursor: pointer;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background-color: #ccc;
+          border-radius: 24px;
+          transition: .4s;
+        }
+
+        .slider:before {
+          position: absolute;
+          content: "";
+          height: 18px;
+          width: 18px;
+          left: 3px;
+          bottom: 3px;
+          background-color: white;
+          border-radius: 50%;
+          transition: .4s;
+        }
+
+        input:checked + .slider {
+          background-color: #4CAF50;
+        }
+
+        input:checked + .slider:before {
+          transform: translateX(20px);
+        }
+
+        .last-checked {
+          position: absolute;
+          bottom: 20px;
+          left: 20px;
+          right: 20px;
+          font-size: 11px;
+          opacity: 0.7;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+
+        /* Main Content */
+        .main-content {
+          flex: 1;
+          padding: 30px 40px;
+          overflow-x: hidden;
+        }
+
+        .navbar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 30px;
+          flex-wrap: wrap;
+          gap: 15px;
+        }
+
+        .nav-actions {
+          display: flex;
+          align-items: center;
+          gap: 20px;
+        }
+
+        .icon-btn {
+          background: transparent;
+          border: none;
+          font-size: 20px;
+          cursor: pointer;
+          color: #5A6E7C;
+          padding: 8px;
+          border-radius: 8px;
+          transition: background 0.2s;
+        }
+
+        .icon-btn:hover {
+          background: #eef2f6;
+        }
+
+        .avatar {
+          width: 42px;
+          height: 42px;
+          border-radius: 50%;
+          background: #0E74AB;
+          color: #fff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: bold;
+          font-size: 18px;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          gap: 25px;
+          margin-bottom: 30px;
+        }
+
+        .card {
+          border-radius: 20px;
+          padding: 24px;
+          color: #fff;
+          box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .subscription-card {
+          background: linear-gradient(135deg, #0E74AB 0%, #0A5A85 100%);
+        }
+
+        .projects-card {
+          background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+        }
+
+        .payment-card {
+          background: linear-gradient(135deg, #2ECC71 0%, #27AE60 100%);
+        }
+
+        .card-header {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 20px;
+        }
+
+        .plan-name {
+          font-size: 20px;
+          font-weight: bold;
+          margin: 0 0 12px;
+        }
+
+        .status-indicator {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 16px;
+        }
+
+        .status-dot {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+        }
+
+        .status-dot.active {
+          background: #4CAF50;
+        }
+
+        .status-dot.inactive {
+          background: #F44336;
+        }
+
+        .cancel-btn {
+          background: #F44336;
+          border: none;
+          padding: 8px 16px;
+          border-radius: 8px;
+          color: #fff;
+          margin-top: 10px;
+          cursor: pointer;
+        }
+
+        .project-stats {
+          display: flex;
+          justify-content: space-between;
+          text-align: center;
+          margin-bottom: 16px;
+        }
+
+        .stat-number {
+          display: block;
+          font-size: 28px;
+          font-weight: bold;
+          margin-bottom: 4px;
+        }
+
+        .attention-alert {
+          background: rgba(255,255,255,0.2);
+          padding: 10px;
+          border-radius: 8px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 12px;
+          margin-bottom: 12px;
+        }
+
+        .text-btn {
+          background: transparent;
+          border: none;
+          color: #fff;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 13px;
+          padding: 8px 12px;
+          border-radius: 8px;
+        }
+
+        .payment-meta {
+          display: flex;
+          gap: 24px;
+          margin-top: 8px;
+        }
+
+        .payment-meta .amount {
+          font-weight: bold;
+          font-size: 18px;
+        }
+
+        .payment-meta .date {
+          font-size: 12px;
+          opacity: 0.9;
+        }
+
+        /* Tables */
+        .table-container {
+          background: #fff;
+          border-radius: 20px;
+          padding: 24px;
+          margin-bottom: 30px;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+          overflow-x: auto;
+        }
+
+        .section-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 20px;
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+
+        .data-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 14px;
+        }
+
+        .data-table th,
+        .data-table td {
+          padding: 12px 15px;
+          text-align: left;
+          border-bottom: 1px solid #eef2f6;
+        }
+
+        .rtl .data-table th,
+        .rtl .data-table td {
+          text-align: right;
+        }
+
+        .status-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 4px 10px;
+          border-radius: 20px;
+          font-size: 12px;
+          font-weight: 500;
+        }
+
+        .progress-wrapper {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .progress-bar {
+          width: 60px;
+          height: 4px;
+          border-radius: 2px;
+        }
+
+        .progress-text {
+          font-size: 12px;
+        }
+
+        .action-btn {
+          border: none;
+          padding: 6px 12px;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 12px;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          margin-right: 8px;
+        }
+
+        .action-btn.edit {
+          background: #0E74AB;
+          color: #fff;
+        }
+
+        .action-btn.delete {
+          background: #F44336;
+          color: #fff;
+        }
+
+        .download-btn, .retry-btn {
+          border: none;
+          padding: 6px 12px;
+          border-radius: 8px;
+          cursor: pointer;
+          font-size: 12px;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+        }
+
+        .download-btn {
+          background: #F0F2F5;
+        }
+
+        .retry-btn {
+          background: #FF9800;
+          color: #fff;
+        }
+
+        /* Actions Bar */
+        .actions-bar {
+          display: flex;
+          gap: 15px;
+          margin-bottom: 30px;
+          flex-wrap: wrap;
+        }
+
+        .btn-primary {
+          background: linear-gradient(135deg, #0E74AB 0%, #0A5A85 100%);
+          color: #fff;
+          border: none;
+          padding: 12px 28px;
+          border-radius: 12px;
+          cursor: pointer;
+          font-weight: 600;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 14px;
+        }
+
+        .btn-secondary {
+          background: #fff;
+          color: #0E74AB;
+          border: 2px solid #0E74AB;
+          padding: 12px 28px;
+          border-radius: 12px;
+          cursor: pointer;
+          font-weight: 600;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 14px;
+        }
+
+        .btn-outline {
+          background: #F8FAFE;
+          color: #2C3E50;
+          border: 1px solid #E2E8F0;
+          padding: 12px 28px;
+          border-radius: 12px;
+          cursor: pointer;
+          font-weight: 500;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 14px;
+        }
+
+        /* Notifications */
+        .notifications-panel {
+          background: #fff;
+          border-radius: 20px;
+          padding: 24px;
+          margin-bottom: 30px;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .notifications-list {
+          margin-top: 16px;
+          max-height: 400px;
+          overflow-y: auto;
+        }
+
+        .notification-item {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          padding: 16px;
+          border-radius: 16px;
+          margin-bottom: 10px;
+          position: relative;
+          cursor: pointer;
+          background: #fff;
+          border-left: 4px solid #0E74AB;
+          transition: all 0.2s;
+        }
+
+        .notification-item.read {
+          opacity: 0.7;
+        }
+
+        .notification-item.priority-critical {
+          border-left-color: #F44336;
+        }
+
+        .notification-item.priority-high {
+          border-left-color: #FF9800;
+        }
+
+        .notif-icon {
+          width: 40px;
+          height: 40px;
+          border-radius: 12px;
+          background: #F0F7FF;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 20px;
+        }
+
+        .notif-content {
+          flex: 1;
+        }
+
+        .unread-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #0E74AB;
+          position: absolute;
+          right: 20px;
+          top: 20px;
+        }
+
+        .empty-notifications {
+          text-align: center;
+          padding: 40px;
+          color: #9E9E9E;
+        }
+
+        /* Modals */
+        .modal-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0,0,0,0.5);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          z-index: 2000;
+        }
+
+        .modal-container {
+          background: white;
+          padding: 30px;
+          border-radius: 20px;
+          min-width: 300px;
+          max-width: 500px;
+          width: 90%;
+          position: relative;
+          max-height: 90vh;
+          overflow-y: auto;
+        }
+
+        .modal-close {
+          position: absolute;
+          top: 10px;
+          right: 10px;
+          background: none;
+          border: none;
+          font-size: 24px;
+          cursor: pointer;
+        }
+
+        .modal-input, .modal-textarea {
+          width: 100%;
+          padding: 12px;
+          margin: 10px 0;
+          border-radius: 8px;
+          border: 1px solid #ccc;
+          font-size: 14px;
+        }
+
+        .modal-textarea {
+          min-height: 80px;
+        }
+
+        .modal-package {
+          margin-bottom: 16px;
+          border-bottom: 1px solid #eee;
+          padding-bottom: 12px;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+          .main-content {
+            padding: 20px;
+          }
+          
+          .cards-grid {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+          }
+        }
+
+        @media (max-width: 768px) {
+          .mobile-menu-toggle {
+            display: block;
+          }
+
+          .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translateX(-100%);
+            width: 280px;
+            z-index: 1050;
+            height: 100%;
+            transition: transform 0.3s ease;
+          }
+
+          .sidebar.mobile-open {
+            transform: translateX(0);
+          }
+
+          .main-content {
+            padding: 70px 15px 20px 15px;
+            width: 100%;
+          }
+
+          .navbar {
+            flex-direction: column;
+            align-items: flex-start;
+          }
+
+          .nav-actions {
+            align-self: flex-end;
+          }
+
+          .cards-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .data-table thead {
+            display: none;
+          }
+
+          .data-table tr {
+            display: block;
+            margin-bottom: 15px;
+            border: 1px solid #eef2f6;
+            border-radius: 12px;
+            padding: 10px;
+          }
+
+          .data-table td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eef2f6;
+            text-align: right;
+          }
+
+          .data-table td:before {
+            content: attr(data-label);
+            font-weight: bold;
+            margin-left: 10px;
+          }
+
+          .rtl .data-table td:before {
+            margin-left: 0;
+            margin-right: 10px;
+          }
+
+          .actions-bar {
+            flex-direction: column;
+          }
+
+          .btn-primary, .btn-secondary, .btn-outline {
+            width: 100%;
+            justify-content: center;
+          }
+
+          .notification-item {
+            flex-wrap: wrap;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .lang-switcher {
+            top: 60px;
+            right: 15px;
+          }
+
+          .card {
+            padding: 18px;
+          }
+
+          .plan-name {
+            font-size: 18px;
+          }
+
+          .stat-number {
+            font-size: 24px;
+          }
+
+          .action-btn {
+            padding: 4px 8px;
+            font-size: 10px;
+          }
+
+          .modal-container {
+            padding: 20px;
+          }
+        }
+      `}</style>
     </div>
   );
-};
-
-// ==================== STYLES ====================
-const styles = {
-  container: { display: "flex", minHeight: "100vh", fontFamily: "'Inter', 'Segoe UI', sans-serif", background: "#F8FAFE" },
-  sidebar: { width: 280, background: "linear-gradient(180deg, #0A2E4D 0%, #0E74AB 100%)", color: "#fff", padding: "30px 20px", position: "relative" },
-  logoContainer: { display: "flex", alignItems: "center", gap: 10, marginBottom: 50 },
-  logo: { fontSize: 24, fontWeight: "bold", margin: 0 },
-  menu: { listStyle: "none", padding: 0, margin: "0 0 40px" },
-  menuItem: { display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderRadius: 12, marginBottom: 8, cursor: "pointer", color: "rgba(255,255,255,0.8)", position: "relative" },
-  menuItemActive: { display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderRadius: 12, marginBottom: 8, cursor: "pointer", background: "rgba(255,255,255,0.15)", color: "#fff", fontWeight: 600 },
-  badge: { position: "absolute", right: 16, background: "#F44336", color: "#fff", borderRadius: 10, padding: "2px 8px", fontSize: 11, fontWeight: "bold" },
-  autoCheckContainer: { marginTop: 20, padding: 16, background: "rgba(255,255,255,0.1)", borderRadius: 12, display: "flex", justifyContent: "space-between", alignItems: "center" },
-  switch: { position: "relative", display: "inline-block", width: 44, height: 24 },
-  lastChecked: { position: "absolute", bottom: 20, left: 20, right: 20, fontSize: 11, opacity: 0.7, display: "flex", alignItems: "center", gap: 6 },
-  main: { flex: 1, padding: "30px 40px", overflowY: "auto" },
-  navbar: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 30, flexWrap: "wrap" },
-  navActions: { display: "flex", alignItems: "center", gap: 20 },
-  iconBtn: { background: "transparent", border: "none", fontSize: 20, cursor: "pointer", color: "#5A6E7C", padding: 8, borderRadius: 8 },
-  avatar: { width: 42, height: 42, borderRadius: "50%", background: "#0E74AB", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold", fontSize: 18 },
-  cards: { display: "flex", gap: 25, flexWrap: "wrap", marginBottom: 30 },
-  card: { borderRadius: 20, flex: 1, minWidth: 280, padding: 24, color: "#fff", boxShadow: "0 8px 20px rgba(0,0,0,0.08)" },
-  cardHeader: { display: "flex", alignItems: "center", gap: 12, marginBottom: 20 },
-  planName: { fontSize: 20, fontWeight: "bold", margin: "0 0 12px" },
-  statusIndicator: { display: "flex", alignItems: "center", gap: 8, marginBottom: 16 },
-  statusDot: { width: 10, height: 10, borderRadius: "50%" },
-  cancelBtn: { background: "#F44336", border: "none", padding: "8px 16px", borderRadius: 8, color: "#fff", marginTop: 10, cursor: "pointer" },
-  projectStats: { display: "flex", justifyContent: "space-between", textAlign: "center", marginBottom: 16 },
-  statNumber: { display: "block", fontSize: 28, fontWeight: "bold", marginBottom: 4 },
-  attentionAlert: { background: "rgba(255,255,255,0.2)", padding: 10, borderRadius: 8, display: "flex", alignItems: "center", gap: 8, fontSize: 12, marginBottom: 12 },
-  textBtn: { background: "transparent", border: "none", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontSize: 13, padding: "8px 12px", borderRadius: 8 },
-  paymentMeta: { display: "flex", gap: 24, marginTop: 8 },
-  tableContainer: { background: "#fff", borderRadius: 20, padding: 24, marginBottom: 30, boxShadow: "0 4px 12px rgba(0,0,0,0.05)" },
-  sectionHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, flexWrap: "wrap" },
-  table: { width: "100%", borderCollapse: "collapse", fontSize: 14 },
-  statusBadgeSmall: { display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 10px", borderRadius: 20, fontSize: 12, fontWeight: 500 },
-  smallProgress: { display: "flex", alignItems: "center", gap: 8 },
-  smallProgressBar: { width: 60, height: 4, borderRadius: 2 },
-  actionBtnSmall: { background: "#0E74AB", color: "#fff", border: "none", padding: "6px 12px", borderRadius: 6, cursor: "pointer", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4, marginRight: 8 },
-  downloadBtn: { background: "#F0F2F5", border: "none", padding: "6px 12px", borderRadius: 8, cursor: "pointer", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4 },
-  retryBtn: { background: "#FF9800", color: "#fff", border: "none", padding: "6px 12px", borderRadius: 8, cursor: "pointer", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4 },
-  actions: { display: "flex", gap: 15, marginBottom: 30, flexWrap: "wrap" },
-  primaryBtn: { background: "linear-gradient(135deg, #0E74AB 0%, #0A5A85 100%)", color: "#fff", border: "none", padding: "12px 28px", borderRadius: 12, cursor: "pointer", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14 },
-  secondaryBtn: { background: "#fff", color: "#0E74AB", border: "2px solid #0E74AB", padding: "12px 28px", borderRadius: 12, cursor: "pointer", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14 },
-  outlineBtn: { background: "#F8FAFE", color: "#2C3E50", border: "1px solid #E2E8F0", padding: "12px 28px", borderRadius: 12, cursor: "pointer", fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14 },
-  notifications: { background: "#fff", borderRadius: 20, padding: 24, marginBottom: 30, boxShadow: "0 4px 12px rgba(0,0,0,0.05)" },
-  notificationsList: { marginTop: 16, maxHeight: 400, overflowY: "auto" },
-  notificationItem: { display: "flex", alignItems: "center", gap: 16, padding: 16, borderRadius: 16, marginBottom: 10, position: "relative", cursor: "pointer", background: "#fff", borderLeft: "4px solid #0E74AB" },
-  notifIcon: { width: 40, height: 40, borderRadius: 12, background: "#F0F7FF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 },
-  notifContent: { flex: 1 },
-  unreadDot: { width: 8, height: 8, borderRadius: "50%", background: "#0E74AB", position: "absolute", right: 20, top: 20 },
-  emptyNotifications: { textAlign: "center", padding: 40, color: "#9E9E9E" },
-};
-
-const authStyles = {
-  container: { display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh", background: "#F0F2F5" },
-  card: { background: "white", padding: 40, borderRadius: 20, width: 350, textAlign: "center", boxShadow: "0 10px 25px rgba(0,0,0,0.1)" },
-  input: { width: "100%", padding: 12, margin: "10px 0", borderRadius: 8, border: "1px solid #ccc", fontSize: 14 },
-  button: { background: "#0E74AB", color: "white", padding: 12, borderRadius: 8, width: "100%", border: "none", fontWeight: "bold", fontSize: 16, cursor: "pointer", marginTop: 10 },
-  error: { color: "red", marginBottom: 10, fontSize: 14 },
-  switch: { marginTop: 15, color: "#0E74AB", cursor: "pointer", fontSize: 14 },
-};
-
-const modalStyles = {
-  overlay: { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.5)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 2000 },
-  modal: { background: "white", padding: 30, borderRadius: 20, minWidth: 300, maxWidth: 500, width: "90%", position: "relative" },
-  close: { position: "absolute", top: 10, right: 10, background: "none", border: "none", fontSize: 24, cursor: "pointer" },
-  input: { width: "100%", padding: 12, margin: "10px 0", borderRadius: 8, border: "1px solid #ccc", fontSize: 14 },
-  textarea: { width: "100%", padding: 12, margin: "10px 0", borderRadius: 8, border: "1px solid #ccc", fontSize: 14, minHeight: 80 },
 };
 
 export default SmartDashboard;

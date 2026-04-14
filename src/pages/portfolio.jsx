@@ -3,7 +3,7 @@ import React, { useContext } from "react";
 import { LanguageContext } from "../context/LanguageContext";
 import './Portfolio.css';
 // استيراد صورة الروبوت من مجلد assets
-import robotWhatsappIcon from '../assets/robot.png.jpeg';
+import robotWhatsappIcon from '../assets/robot.png';
 
 const Portfolio = () => {
   const { language, toggleLanguage } = useContext(LanguageContext);
@@ -261,12 +261,8 @@ const Portfolio = () => {
           zIndex: 1000,
           width: '60px',
           height: '60px',
-          borderRadius: '50%',
-          boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
           transition: 'transform 0.3s ease',
           cursor: 'pointer',
-          overflow: 'hidden',
-          border: '2px solid #fff'
         }}
         onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
         onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}

@@ -13,10 +13,8 @@ import {
 import './Contact.css';
 import { LanguageContext } from '../context/LanguageContext';
 
-// ========== API CONFIGURATION ==========
-// استخدام الرابط المطلوب مباشرة
-const API_BASE_URL = 'https://your-fake-baseurl.com';
-// ========================================
+// رقم الواتساب المستهدف (بدون + أو 00)
+const WHATSAPP_NUMBER = '201037334294';
 
 const Contact = () => {
   const { language, toggleLanguage } = useContext(LanguageContext);
@@ -44,7 +42,7 @@ const Contact = () => {
       },
       submitBtn: "إرسال",
       submitting: "جاري الإرسال...",
-      successMsg: "تم الإرسال بنجاح!",
+      successMsg: "تم الإرسال بنجاح! سيتم التواصل معك عبر واتساب قريباً.",
       chatBotTitle: "شات بوت CodiCal الذكي",
       chatBotDesc: "اسألني أي حاجة عن خدماتنا الطبية أو خطط الدفع",
       chatInputPlaceholder: "اكتب سؤالك هنا...",
@@ -78,7 +76,7 @@ const Contact = () => {
       },
       submitBtn: "Send",
       submitting: "Sending...",
-      successMsg: "Message sent successfully!",
+      successMsg: "Sent successfully! You will be contacted via WhatsApp shortly.",
       chatBotTitle: "CodiCal Smart Chatbot",
       chatBotDesc: "Ask me anything about our medical services or payment plans",
       chatInputPlaceholder: "Type your question here...",
@@ -103,7 +101,6 @@ const Contact = () => {
   });
 
   const [chatMessage, setChatMessage] = useState('');
-  const [chatResponse, setChatResponse] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState(false);
@@ -113,48 +110,46 @@ const Contact = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  // إرسال البيانات إلى الـ API الخلفي
+  // إرسال البيانات إلى واتساب (فتح الرابط بنص جاهز)
+  const sendToWhatsApp = () => {
+    // تحويل subject إلى نص مقروء
+    let subjectText = '';
+    switch (formData.subject) {
+      case 'inquiry': subjectText = language === 'ar' ? 'استفسار عام' : 'General Inquiry'; break;
+      case 'service': subjectText = language === 'ar' ? 'طلب خدمة' : 'Service Request'; break;
+      case 'complaint': subjectText = language === 'ar' ? 'شكوى أو اقتراح' : 'Complaint or Suggestion'; break;
+      case 'support': subjectText = language === 'ar' ? 'دعم فني' : 'Technical Support'; break;
+      default: subjectText = formData.subject;
+    }
+
+    // تنسيق الرسالة بشكل جميل
+    const messageText = language === 'ar' 
+      ? `📋 *بيانات عميل جديد من موقع CodiCal* 📋\n\n👤 الاسم: ${formData.name}\n📧 البريد الإلكتروني: ${formData.email}\n📞 رقم الهاتف: ${formData.phone}\n🏷️ الموضوع: ${subjectText}\n💬 الرسالة: ${formData.message}`
+      : `📋 *New Customer Data from CodiCal Website* 📋\n\n👤 Name: ${formData.name}\n📧 Email: ${formData.email}\n📞 Phone: ${formData.phone}\n🏷️ Subject: ${subjectText}\n💬 Message: ${formData.message}`;
+
+    const encodedMessage = encodeURIComponent(messageText);
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`;
+    
+    // فتح واتساب في نافذة جديدة
+    window.open(whatsappUrl, '_blank');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitError(false);
     setSubmitSuccess(false);
 
-    // تحويل subject إلى قيمة مناسبة للـ API
-    let subjectValue = formData.subject;
-    if (subjectValue === 'inquiry') subjectValue = 'General Inquiry';
-    else if (subjectValue === 'service') subjectValue = 'Service Request';
-    else if (subjectValue === 'complaint') subjectValue = 'Complaint or Suggestion';
-    else if (subjectValue === 'support') subjectValue = 'Technical Support';
-
-    const payload = {
-      fullName: formData.name,
-      email: formData.email,
-      phone: formData.phone,
-      subject: subjectValue,
-      message: formData.message
-    };
-
     try {
-      const response = await fetch(`${API_BASE_URL}/Contact/send`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload)
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Failed to send message');
-      }
-
+      // إرسال البيانات إلى واتساب
+      sendToWhatsApp();
+      
       setSubmitSuccess(true);
-      // إعادة تعيين النموذج
+      // إعادة تعيين الفورم
       setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
       setTimeout(() => setSubmitSuccess(false), 5000);
     } catch (error) {
-      console.error('API Error:', error);
+      console.error('Error:', error);
       setSubmitError(true);
       setTimeout(() => setSubmitError(false), 5000);
     } finally {
@@ -162,47 +157,26 @@ const Contact = () => {
     }
   };
 
+  // ========== تعديل دالة شات بوت لترسل سؤال المستخدم مباشرة إلى واتساب ==========
   const handleChatSubmit = (e) => {
     e.preventDefault();
     if (!chatMessage.trim()) return;
 
-    let response = '';
-    const msg = chatMessage.toLowerCase();
+    // تنسيق الرسالة المرسلة إلى واتساب (يمكنك إضافة تنسيق احترافي)
+    const whatsappText = language === 'ar'
+      ? `🤖 *سؤال من شات بوت CodiCal* 🤖\n\nالسؤال: ${chatMessage}\n\nالرجاء الرد على هذا الاستفسار.`
+      : `🤖 *Question from CodiCal Chatbot* 🤖\n\nQuestion: ${chatMessage}\n\nPlease reply to this inquiry.`;
 
-    if (msg.includes('موعد') || msg.includes('حجز') || msg.includes('appointment')) {
-      response = language === 'ar' 
-        ? '📅 يمكنك حجز موعد عبر الضغط على أيقونة الواتساب أو الاتصال بنا على الرقم +201037334294.'
-        : '📅 You can book an appointment via WhatsApp or call us at +201037334294.';
-    } else if (msg.includes('سيستم') || msg.includes('نظام') || msg.includes('ادارة') || msg.includes('system')) {
-      response = language === 'ar'
-        ? '💻 نظام CodiCal يدعم إدارة العيادات والمواعيد والفواتير بكل سهولة.'
-        : '💻 CodiCal system supports clinics, appointments, and invoicing management easily.';
-    } else if (msg.includes('تسويق') || msg.includes('عروض') || msg.includes('اعلانات') || msg.includes('marketing')) {
-      response = language === 'ar'
-        ? '📢 لدينا خطط تسويقية متكاملة للمراكز الطبية. تواصل مع فريق المبيعات لمزيد من التفاصيل.'
-        : '📢 We have integrated marketing plans for medical centers. Contact our sales team for details.';
-    } else if (msg.includes('دفع') || msg.includes('تقسيط') || msg.includes('سعر') || msg.includes('payment')) {
-      response = language === 'ar'
-        ? '💰 نوفر خطط دفع مرنة وتقسيط ميسر. تواصل مع خدمة العملاء لمعرفة التفاصيل.'
-        : '💰 We offer flexible payment plans and easy installments. Contact customer service.';
-    } else if (msg.includes('موقع') || msg.includes('تصميم') || msg.includes('website')) {
-      response = language === 'ar'
-        ? '🌐 نقدم تصميم مواقع احترافية للعيادات والمستشفيات مع أحدث التقنيات.'
-        : '🌐 We offer professional website design for clinics and hospitals with modern technologies.';
-    } else if (msg.includes('تطبيق') || msg.includes('موبايل') || msg.includes('app')) {
-      response = language === 'ar'
-        ? '📱 لدينا تطبيقات ذكية للمرضى والأطباء لتسهيل التواصل والمتابعة.'
-        : '📱 We have smart apps for patients and doctors to facilitate communication and follow-up.';
-    } else {
-      response = language === 'ar'
-        ? '🤖 شكراً لتواصلك! الرجاء توضيح سؤالك أكثر أو التواصل عبر واتساب +201037334294 للحصول على رد سريع.'
-        : '🤖 Thank you for reaching out! Please clarify your question or contact us on WhatsApp +201037334294 for a quick reply.';
-    }
-
-    setChatResponse(response);
+    const encodedMessage = encodeURIComponent(whatsappText);
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`;
+    
+    // فتح واتساب في نافذة جديدة
+    window.open(whatsappUrl, '_blank');
+    
+    // مسح حقل الإدخال بعد الإرسال (اختياري)
     setChatMessage('');
-    setTimeout(() => setChatResponse(''), 10000);
   };
+  // =========================================================================
 
   return (
     <div className="contact-page" dir={language === "ar" ? "rtl" : "ltr"}>
@@ -211,7 +185,7 @@ const Contact = () => {
         {language === "ar" ? "EN" : "AR"}
       </button>
 
-      {/* Fixed WhatsApp Button with correct number */}
+      {/* Fixed WhatsApp Button */}
       <a 
         href="https://wa.me/201037334294?text=السلام%20عليكم%20أحتاج%20استشارة"
         className="whatsapp-fixed"
@@ -265,7 +239,7 @@ const Contact = () => {
             )}
             {submitError && (
               <div className="error-message">
-                <span>❌ {language === 'ar' ? 'فشل الإرسال. حاول مرة أخرى أو تواصل عبر واتساب' : 'Failed to send. Please try again or contact us via WhatsApp.'}</span>
+                <span>❌ {language === 'ar' ? 'فشل الإرسال. حاول مرة أخرى أو تواصل عبر واتساب مباشرة' : 'Failed to send. Please try again or contact us directly on WhatsApp.'}</span>
               </div>
             )}
             <form onSubmit={handleSubmit}>
@@ -306,13 +280,6 @@ const Contact = () => {
             </div>
             <p>{current.chatBotDesc}</p>
 
-            {chatResponse && (
-              <div className="chat-response">
-                <FaRobot className="chatbot-icon-small" />
-                <p>{chatResponse}</p>
-              </div>
-            )}
-
             <form onSubmit={handleChatSubmit} className="chat-form">
               <input
                 type="text"
@@ -338,5 +305,5 @@ const Contact = () => {
     </div>
   );
 };
-     
+
 export default Contact;

@@ -9,7 +9,7 @@ import {
 } from "react-icons/fa";
 
 // ✅ استيراد الصورة من مجلد assets
-import whatsappBotImage from "../assets/robot.png.jpeg";
+import whatsappBotImage from "../assets/robot.png";
 
 const Home = () => {
   const [lang, setLang] = useState("ar");

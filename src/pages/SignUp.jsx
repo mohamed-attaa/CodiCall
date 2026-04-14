@@ -1,7 +1,6 @@
 // SignUp.jsx
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import API from "../api";
 
 function SignUp() {
   const navigate = useNavigate();
@@ -15,7 +14,7 @@ function SignUp() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // تغيير القيم (تم التعديل 🔥)
+  // تغيير القيم
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -25,31 +24,18 @@ function SignUp() {
     });
   };
 
-  // تسجيل حساب
+  // تسجيل حساب (بدون API)
   const handleSignUp = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError("");
 
-    try {
-      await API.post("/auth/register", formData);
-
-      // ممكن بعد التسجيل تحوله لتسجيل الدخول
-      navigate("/signin");
-
-      // أو لو عايز تعتبره logged in (اختياري)
-      // localStorage.setItem("isLoggedIn", "true");
-
-    } catch (err) {
-      console.log(err);
-
-      setError(
-        err.response?.data?.message ||
-          "حصل خطأ أثناء إنشاء الحساب"
-      );
-    } finally {
+    // محاكاة عملية تسجيل ناجحة (بدون اتصال بالخادم)
+    setTimeout(() => {
       setLoading(false);
-    }
+      // بعد التسجيل المحاكي، ننتقل إلى صفحة تسجيل الدخول
+      navigate("/signin");
+    }, 1000);
   };
 
   return (

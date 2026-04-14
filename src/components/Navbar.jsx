@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { LanguageContext } from "../context/LanguageContext";
 
 // 👇 استيراد اللوجو
-import logo from "../assets/logo 2026-04-02 070314.gif";
+import logo from "../assets/logo.png";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -68,12 +68,18 @@ function Navbar() {
         .logo-icon {
           width: 40px;
           height: 40px;
+          background-color: #dadee9; 
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          border-radius: 6px; /* اختياري يخليه أنضف */
         }
 
         .logo-icon img {
           height: 100%;
           width: auto;
-          display: block;
+          mix-blend-mode: multiply;
         }
 
         .logo-text {
@@ -462,11 +468,11 @@ function Navbar() {
           <li><Link to="/packages">{language === "ar" ? "الباقات" : "Packages"}</Link></li>
           <li><Link to="/portfolio">{language === "ar" ? "اعمالنا" : "Portfolio"}</Link></li>
           <li><Link to="/contact">{language === "ar" ? "تواصل معنا" : "Contact"}</Link></li>
-<li>
-  <Link to="/dashboard">
-    {language === "ar" ? "لوحة التحكم" : "Dashboard"}
-  </Link>
-</li>
+          <li>
+            <Link to="/dashboard">
+              {language === "ar" ? "لوحة التحكم" : "Dashboard"}
+            </Link>
+          </li>
         </ul>
 
         {/* Desktop Buttons - Each Button Separately */}
@@ -530,11 +536,11 @@ function Navbar() {
             <li><Link to="/packages" onClick={closeMenu}>{language === "ar" ? "الباقات" : "Packages"}</Link></li>
             <li><Link to="/portfolio" onClick={closeMenu}>{language === "ar" ? "اعمالنا" : "Portfolio"}</Link></li>
             <li><Link to="/contact" onClick={closeMenu}>{language === "ar" ? "تواصل معنا" : "Contact"}</Link></li>
-<li>
-  <Link to="/dashboard" onClick={closeMenu}>
-    {language === "ar" ? "لوحة التحكم" : "Dashboard"}
-  </Link>
-</li>
+            <li>
+              <Link to="/dashboard" onClick={closeMenu}>
+                {language === "ar" ? "لوحة التحكم" : "Dashboard"}
+              </Link>
+            </li>
           </ul>
 
           {/* Mobile Buttons - Each Button Separately */}

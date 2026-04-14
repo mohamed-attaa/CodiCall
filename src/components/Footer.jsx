@@ -1,19 +1,21 @@
 // Footer.jsx
 import React, { useState } from "react";
-import logo from "../assets/logo 2026-04-02 070314.gif"; // استدعاء اللوجو الصحيح
+import { Link } from "react-router-dom"; // استيراد Link من React Router
+import logo from "../assets/logo.png";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
+  // روابط الصفحات مع المسارات المناسبة
   const quickLinks = [
-    { name: "Home", link: "#home", icon: "fa-solid fa-house" },
-    { name: "About Us", link: "#about", icon: "fa-solid fa-info-circle" },
-    { name: "Services", link: "#services", icon: "fa-solid fa-stethoscope" },
-    { name: "Packages", link: "#packages", icon: "fa-solid fa-box" },
-    { name: "Portfolio", link: "#portfolio", icon: "fa-solid fa-folder-open" },
-    { name: "Contact", link: "#contact", icon: "fa-solid fa-envelope" },
+    { name: "Home", path: "/", icon: "fa-solid fa-house" },
+    { name: "About Us", path: "/about", icon: "fa-solid fa-info-circle" },
+    { name: "Services", path: "/services", icon: "fa-solid fa-stethoscope" },
+    { name: "Packages", path: "/packages", icon: "fa-solid fa-box" },
+    { name: "Portfolio", path: "/portfolio", icon: "fa-solid fa-folder-open" },
+    { name: "Contact", path: "/contact", icon: "fa-solid fa-envelope" },
   ];
 
   const servicesList = [
@@ -52,14 +54,12 @@ const Footer = () => {
           
           {/* Logo Section */}
           <div className="footer-section" style={{ flex: "1 1 240px" }}>
-            <div className="logo-wrapper" style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
-              <img
-                src={logo}
-                alt="CodiCal Logo"
-                style={{ width: "45px", height: "45px", objectFit: "contain" }}
-              />
+            <Link to="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
+            <div className="logo-icon">
+  <img src={logo} alt="CodiCal Logo" />
+</div>
               <h2 style={{ fontSize: "1.5rem", margin: 0, color: "#0E74AB" }}>CodiCal</h2>
-            </div>
+            </Link>
             <p style={{ fontSize: "0.85rem", color: "#333", lineHeight: 1.5 }}>
               Transforming healthcare through innovative digital solutions.
               We provide cutting-edge medical software and services.
@@ -72,20 +72,20 @@ const Footer = () => {
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {quickLinks.map((link, index) => (
                 <li key={index} style={{ marginBottom: "0.5rem" }}>
-                  <a 
-                    href={link.link} 
+                  <Link 
+                    to={link.path}
                     style={{ textDecoration: "none", color: "#0E74AB", transition: "color 0.3s" }}
-                    onMouseEnter={e => e.target.style.color="#084a6d"}
-                    onMouseLeave={e => e.target.style.color="#0E74AB"}
+                    onMouseEnter={e => e.target.style.color = "#084a6d"}
+                    onMouseLeave={e => e.target.style.color = "#0E74AB"}
                   >
                     {link.name}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Services */}
+          {/* Services - يمكن تحويلها إلى روابط إذا كان لديك صفحات لكل خدمة، حالياً هي مجرد نص */}
           <div className="footer-section" style={{ flex: "1 1 150px" }}>
             <h3 style={{ fontWeight: 700, marginBottom: "1rem", color: "#0E74AB" }}>Our Services</h3>
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
@@ -95,7 +95,7 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Contact */}
+          {/* Contact Info */}
           <div className="footer-section" style={{ flex: "1 1 200px" }}>
             <h3 style={{ fontWeight: 700, marginBottom: "1rem", color: "#0E74AB" }}>Contact Info</h3>
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
@@ -112,13 +112,13 @@ const Footer = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                style={{ flex: 1, padding: "0.5rem", border: "1px solid #0E74AB" }}
+                style={{ flex: 1, padding: "0.5rem", border: "1px solid #0E74AB", borderRadius: "4px" }}
               />
               <button 
                 type="submit" 
-                style={{ padding: "0.5rem 1rem", backgroundColor: "#0E74AB", color: "#fff", border: "none", cursor: "pointer" }}
-                onMouseEnter={e => e.target.style.backgroundColor="#084a6d"}
-                onMouseLeave={e => e.target.style.backgroundColor="#0E74AB"}
+                style={{ padding: "0.5rem 1rem", backgroundColor: "#0E74AB", color: "#fff", border: "none", cursor: "pointer", borderRadius: "4px" }}
+                onMouseEnter={e => e.target.style.backgroundColor = "#084a6d"}
+                onMouseLeave={e => e.target.style.backgroundColor = "#0E74AB"}
               >
                 Subscribe
               </button>
@@ -127,7 +127,7 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Social */}
+        {/* Social Links */}
         <div className="footer-social" style={{ marginTop: "2rem", display: "flex", gap: "1rem" }}>
           {socialLinks.map((social, index) => (
             <a
@@ -144,8 +144,11 @@ const Footer = () => {
                 backgroundColor: social.color,
                 color: "#fff",
                 borderRadius: "50%",
-                textDecoration: "none"
+                textDecoration: "none",
+                transition: "opacity 0.3s"
               }}
+              onMouseEnter={e => e.target.style.opacity = "0.8"}
+              onMouseLeave={e => e.target.style.opacity = "1"}
             >
               <i className={social.icon}></i>
             </a>

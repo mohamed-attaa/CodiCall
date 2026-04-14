@@ -1,8 +1,8 @@
 // pages/Packages.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import styled, { keyframes } from 'styled-components';
-import { Link, useNavigate } from 'react-router-dom';
-import whatsappBotImage from "../assets/robot.png.jpeg";
+import { Link } from 'react-router-dom';
+import whatsappBotImage from "../assets/robot.png";
 
 // ==================== Animations ====================
 const fadeInUp = keyframes`
@@ -254,7 +254,6 @@ const SubscribeButton = styled.button`
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  &:disabled { opacity: 0.6; cursor: not-allowed; }
   &::before {
     content: '';
     position: absolute;
@@ -438,60 +437,6 @@ const LangSwitcher = styled.button`
   box-shadow: 0 2px 8px rgba(0,0,0,0.2);
   &:hover { background: #0F4C5C; transform: scale(1.05); }
 `;
-const LoadingSpinner = styled.div`
-  text-align: center;
-  padding: 60px;
-  font-size: 1.5rem;
-  color: #1E6F8E;
-`;
-const ErrorMessage = styled.div`
-  text-align: center;
-  padding: 40px;
-  color: #d32f2f;
-  background: #ffebee;
-  border-radius: 24px;
-  margin: 30px auto;
-  max-width: 600px;
-`;
-const Toast = styled.div`
-  position: fixed;
-  bottom: 30px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: ${props => props.type === 'error' ? '#d32f2f' : '#2e7d32'};
-  color: white;
-  padding: 12px 24px;
-  border-radius: 40px;
-  font-weight: 600;
-  z-index: 2000;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-  animation: ${fadeInUp} 0.3s ease;
-`;
-
-// ==================== API Configuration ====================
-const API_BASE_URL = "https://your-fake-baseurl.com"; // Replace with actual base URL
-const getAuthToken = () => localStorage.getItem("token");
-
-const apiRequest = async (endpoint, method = "GET", body = null) => {
-  const headers = {
-    "Content-Type": "application/json",
-  };
-  const token = getAuthToken();
-  if (token) headers["Authorization"] = `Bearer ${token}`;
-  
-  const config = {
-    method,
-    headers,
-    ...(body && { body: JSON.stringify(body) }),
-  };
-  
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || `Request failed with status ${response.status}`);
-  }
-  return response.json();
-};
 
 // ==================== Translations ====================
 const translations = {
@@ -510,12 +455,18 @@ const translations = {
   robotTooltip: { ar: 'تواصل مع بوت المساعدة 📲', en: 'Contact Support Bot 📲' },
   popularRibbon: { ar: 'الأكثر طلباً', en: 'Most Popular' },
   buttonText: { ar: 'اشترك الآن ←', en: 'Subscribe Now ←' },
-  subscribeSuccess: { ar: 'تم الاشتراك بنجاح!', en: 'Subscribed successfully!' },
-  subscribeError: { ar: 'فشل الاشتراك. يرجى المحاولة لاحقاً.', en: 'Subscription failed. Please try again.' },
-  loginRequired: { ar: 'يرجى تسجيل الدخول أولاً', en: 'Please login first' },
-  loading: { ar: 'جاري تحميل الباقات...', en: 'Loading packages...' },
-  noPackages: { ar: 'لا توجد باقات متاحة حالياً', en: 'No packages available at the moment' },
+  // No longer needed: demoAlert
 };
+
+// ==================== Static Package Data (6 Packages) ====================
+const staticPackages = [
+  { id: 1, name: 'الباقة الأساسية', description: 'بوت محادثة ذكي للمواعيد والاستفسارات', price: 299, maxProjects: 1 },
+  { id: 2, name: 'باقة المحترفين', description: 'بوت متكامل + تحليلات وتقارير + تكامل مع نظام العيادة', price: 599, maxProjects: 3 },
+  { id: 3, name: 'الباقة المتقدمة', description: 'حل متكامل مع دعم أولوية واستشارات مخصصة', price: 899, maxProjects: 5 },
+  { id: 4, name: 'باقة المؤسسات', description: 'دعم متعدد الفروع وإدارة مركزية', price: 1299, maxProjects: 10 },
+  { id: 5, name: 'الباقة الذهبية', description: 'كل ما سبق + استشارات حصرية وتخصيص كامل', price: 1999, maxProjects: 20 },
+  { id: 6, name: 'باقة الشركات', description: 'حل متكامل للشركات مع فريق دعم مخصص', price: 2999, maxProjects: 'غير محدود' }
+];
 
 // ==================== Components ====================
 const HeroSectionComponent = ({ lang }) => (
@@ -527,18 +478,21 @@ const HeroSectionComponent = ({ lang }) => (
   </HeroSection>
 );
 
-const PackagesSectionComponent = ({ lang, packages, loading, error, onSubscribe, subscribingId }) => {
-  if (loading) return <LoadingSpinner>{translations.loading[lang]}</LoadingSpinner>;
-  if (error) return <ErrorMessage>{error}</ErrorMessage>;
-  if (!packages.length) return <ErrorMessage>{translations.noPackages[lang]}</ErrorMessage>;
-
-  const getIcon = (index) => ['💬', '📅', '📊', '📱', '⚙️', '🌟'][index % 6];
+const PackagesSectionComponent = ({ lang, packages }) => {
+  const getIcon = (index) => ['💬', '🤖', '📊', '🏥', '⭐', '💎'][index % 6];
   const getFeatures = (pkg) => {
     const features = [];
     if (pkg.maxProjects) features.push(`📁 حتى ${pkg.maxProjects} مشروع`);
     if (pkg.description) features.push(pkg.description.substring(0, 60));
-    features.push('✅ دعم فني 24/7', '🔄 تحديثات دورية', '📊 لوحة تحكم');
+    features.push('✅ دعم فني 24/7', '🔄 تحديثات دورية', '📊 لوحة تحكم متقدمة');
     return features.slice(0, 5);
+  };
+
+  // WhatsApp link with a pre-filled message (you can customize the message text)
+  const getWhatsAppLink = (packageName) => {
+    const phone = "201037334294";
+    const message = `السلام عليكم، أرغب في الاشتراك في باقة: ${packageName}`;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   };
 
   return (
@@ -548,7 +502,7 @@ const PackagesSectionComponent = ({ lang, packages, loading, error, onSubscribe,
       <PackagesGrid>
         {packages.map((pkg, idx) => (
           <PackageCard key={pkg.id} delay={`${0.05 + idx * 0.05}s`}>
-            {idx === 1 && <PopularRibbon dir={lang === 'ar' ? 'rtl' : 'ltr'}>{translations.popularRibbon[lang]}</PopularRibbon>}
+            {idx === 2 && <PopularRibbon dir={lang === 'ar' ? 'rtl' : 'ltr'}>{translations.popularRibbon[lang]}</PopularRibbon>}
             <PackageIcon>{getIcon(idx)}</PackageIcon>
             <PackageName>{pkg.name}</PackageName>
             <PackageDesc><span>🤖</span> {pkg.description?.substring(0, 80) || 'باقة ذكية لعيادتك'}</PackageDesc>
@@ -562,10 +516,9 @@ const PackagesSectionComponent = ({ lang, packages, loading, error, onSubscribe,
             </Price>
             {pkg.maxProjects && <PriceNote>📌 مناسب لـ {pkg.maxProjects} مشروع</PriceNote>}
             <SubscribeButton 
-              onClick={() => onSubscribe(pkg.id)}
-              disabled={subscribingId === pkg.id}
+              onClick={() => window.open(getWhatsAppLink(pkg.name), '_blank')}
             >
-              {subscribingId === pkg.id ? 'جاري الاشتراك...' : translations.buttonText[lang]}
+              {translations.buttonText[lang]}
             </SubscribeButton>
           </PackageCard>
         ))}
@@ -606,56 +559,6 @@ const FloatingRobotWhatsApp = ({ lang }) => (
 // ==================== Main Component ====================
 const Packages = () => {
   const [lang, setLang] = useState('ar');
-  const [packages, setPackages] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [subscribingId, setSubscribingId] = useState(null);
-  const [toast, setToast] = useState({ message: '', type: '' });
-  const navigate = useNavigate();
-
-  const showToast = (message, type = 'success') => {
-    setToast({ message, type });
-    setTimeout(() => setToast({ message: '', type: '' }), 4000);
-  };
-
-  const fetchActivePackages = async () => {
-    try {
-      setLoading(true);
-      const data = await apiRequest("/Packages/active");
-      setPackages(data);
-      setError(null);
-    } catch (err) {
-      console.error("Fetch packages error:", err);
-      setError(err.message || "Failed to load packages");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSubscribe = async (packageId) => {
-    const token = getAuthToken();
-    if (!token) {
-      showToast(translations.loginRequired[lang], 'error');
-      navigate('/login');
-      return;
-    }
-    setSubscribingId(packageId);
-    try {
-      await apiRequest("/Subscriptions/subscribe", "POST", { packageId });
-      showToast(translations.subscribeSuccess[lang], 'success');
-      // Optionally refresh packages or redirect to subscriptions page
-      setTimeout(() => navigate('/my-subscriptions'), 1500);
-    } catch (err) {
-      console.error("Subscribe error:", err);
-      showToast(err.message || translations.subscribeError[lang], 'error');
-    } finally {
-      setSubscribingId(null);
-    }
-  };
-
-  useEffect(() => {
-    fetchActivePackages();
-  }, []);
 
   const toggleLang = () => setLang(prev => prev === 'ar' ? 'en' : 'ar');
 
@@ -664,19 +567,11 @@ const Packages = () => {
       <LangSwitcher onClick={toggleLang}>{lang === 'ar' ? 'English' : 'العربية'}</LangSwitcher>
       <Container>
         <HeroSectionComponent lang={lang} />
-        <PackagesSectionComponent 
-          lang={lang} 
-          packages={packages} 
-          loading={loading} 
-          error={error} 
-          onSubscribe={handleSubscribe}
-          subscribingId={subscribingId}
-        />
+        <PackagesSectionComponent lang={lang} packages={staticPackages} />
         <CTASection lang={lang} />
         <PageFooter lang={lang} />
       </Container>
       <FloatingRobotWhatsApp lang={lang} />
-      {toast.message && <Toast type={toast.type}>{toast.message}</Toast>}
     </PageContainer>
   );
 };
